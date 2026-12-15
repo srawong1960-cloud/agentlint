@@ -127,5 +127,55 @@ class TestSmartBootstrapAndFixShield(unittest.TestCase):
             self.assertNotIn("VIB002", ids)
 
 
+class TestGitShield(unittest.TestCase):
+    def test_shield_install_status_and_uninstall_lifecycle(self) -> None:
+        from agentlint.shield import SHIELD_MARKER, install_shield, shield_status, uninstall_shield
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / ".git" / "hooks").mkdir(parents=True)
+
+            st0 = shield_status(root)
+            self.assertTrue(st0.is_git_repo)
+            self.assertEqual(st0.state, "not_installed")
+
+            st1 = install_shield(root)
+            self.assertEqual(st1.state, "installed")
+            hook_path = root / ".git" / "hooks" / "pre-commit"
+            self.assertTrue(hook_path.is_file())
+            raw_bytes = hook_path.read_bytes()
+            self.assertNotIn(b"\r\n", raw_bytes)
+            hook_text = raw_bytes.decode("utf-8")
+            self.assertIn(SHIELD_MARKER, hook_text)
+            self.assertIn("agentlint check . --fail-on error", hook_text)
+
+            st2 = uninstall_shield(root)
+            self.assertEqual(st2.state, "not_installed")
+            self.assertFalse(hook_path.exists())
+
+    def test_shield_refuses_non_git_and_protects_custom_hook(self) -> None:
+        from agentlint.shield import install_shield, shield_status, uninstall_shield
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.assertEqual(shield_status(root).state, "not_a_git_repo")
+            with self.assertRaises(FileNotFoundError):
+                install_shield(root)
+
+            hooks_dir = root / ".git" / "hooks"
+            hooks_dir.mkdir(parents=True)
+            hook_path = hooks_dir / "pre-commit"
+            hook_path.write_text("#!/bin/sh\necho custom hook\n", encoding="utf-8")
+
+            self.assertEqual(shield_status(root).state, "custom_hook")
+            with self.assertRaises(FileExistsError):
+                install_shield(root, force=False)
+            with self.assertRaises(PermissionError):
+                uninstall_shield(root)
+
+            st_forced = install_shield(root, force=True)
+            self.assertEqual(st_forced.state, "installed")
+
+
 if __name__ == "__main__":
     unittest.main()
