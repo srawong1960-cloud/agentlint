@@ -78,5 +78,80 @@ class TestVibeRules(unittest.TestCase):
             self.assertEqual([f for f in res_broken.findings if f.rule_id == "VIB003"], [])
 
 
+class TestVibeDoctor(unittest.TestCase):
+    def test_doctor_clean_repo_with_git_hook_scores_100_grade_a(self) -> None:
+        from agentlint.doctor import run_doctor
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "AGENTS.md").write_text(
+                "# Project\nClean repository instructions with enough words for hygiene.\n",
+                encoding="utf-8",
+            )
+            (root / ".gitignore").write_text(".env\n", encoding="utf-8")
+            hooks_dir = root / ".git" / "hooks"
+            hooks_dir.mkdir(parents=True)
+            (hooks_dir / "pre-commit").write_text(
+                "#!/bin/sh\nagentlint check . --fail-on error\n", encoding="utf-8"
+            )
+
+            report = run_doctor(root)
+            self.assertEqual(report.score, 100)
+            self.assertEqual(report.grade, "A")
+            self.assertEqual(len(report.pillars), 4)
+            self.assertEqual(sum(p.max_score for p in report.pillars), 100)
+
+    def test_doctor_non_git_empty_repo_recommends_init(self) -> None:
+        from agentlint.doctor import run_doctor
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            report = run_doctor(root)
+            self.assertEqual(report.pillars[1].score, 10)  # 25 - 15 missing root instructions
+            self.assertEqual(report.pillars[3].score, 10)  # non-git baseline
+            self.assertTrue(
+                any("agentlint init --smart" in rec for rec in report.recommendations)
+            )
+
+    def test_doctor_vulnerable_repo_clamps_pillars_grade_f(self) -> None:
+        from agentlint.doctor import run_doctor
+
+        vuln = Path(__file__).resolve().parent.parent / "examples" / "vulnerable_repo"
+        report = run_doctor(vuln)
+        self.assertEqual(report.grade, "F")
+        self.assertLess(report.score, 60)
+        for p in report.pillars:
+            self.assertGreaterEqual(p.score, 0)
+            self.assertLessEqual(p.score, p.max_score)
+
+    def test_doctor_formats_json_markdown_badge_and_ascii_fallback(self) -> None:
+        from agentlint.doctor import format_badge, format_doctor_report, run_doctor
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "AGENTS.md").write_text(
+                "# Project\nClean instructions with sufficient words for testing formats.\n",
+                encoding="utf-8",
+            )
+            report = run_doctor(root)
+
+            json_out = format_doctor_report(report, fmt="json")
+            data = json.loads(json_out)
+            self.assertEqual(data["score"], report.score)
+            self.assertEqual(data["grade"], report.grade)
+            self.assertEqual(len(data["pillars"]), 4)
+
+            md_out = format_doctor_report(report, fmt="markdown")
+            self.assertIn("| Pillar | Score |", md_out)
+
+            badge = format_badge(report)
+            self.assertTrue(badge.startswith("![Vibe Score](https://img.shields.io/badge/vibe%20score-"))
+
+            ascii_out = format_doctor_report(
+                report, fmt="terminal", use_color=False, ascii_only=True
+            )
+            ascii_out.encode("ascii")  # Must not raise UnicodeEncodeError
+
+
 if __name__ == "__main__":
     unittest.main()
