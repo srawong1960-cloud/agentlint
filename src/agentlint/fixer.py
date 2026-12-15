@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from agentlint.analyzers.security import strip_dangerous_unicode
+from agentlint.bootstrap import ensure_ignore_shields
 from agentlint.config import load_config
 from agentlint.discovery import discover_files
 from agentlint.models import ScanConfig
@@ -46,6 +47,7 @@ class FileFixResult:
 class FixSummary:
     scanned_files: int = 0
     modified_files: list[FileFixResult] = field(default_factory=list)
+    shielded_files: list[tuple[str, int]] = field(default_factory=list)
     dry_run: bool = False
 
     @property
@@ -63,6 +65,7 @@ class SyncAction:
 def fix_path(
     target: Path,
     dry_run: bool = False,
+    shield_env: bool = False,
     config: ScanConfig | None = None,
     config_path: Path | None = None,
 ) -> FixSummary:
@@ -88,6 +91,9 @@ def fix_path(
             summary.modified_files.append(
                 FileFixResult(file=df.rel_path, removed_unicode_chars=removed)
             )
+
+    if shield_env:
+        summary.shielded_files = ensure_ignore_shields(repo_root, dry_run=dry_run)
 
     return summary
 
