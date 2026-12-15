@@ -16,6 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: 016def6
           fetch-depth: 0
 
       - name: Check if v0.3.0 release already exists
@@ -51,6 +52,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release create v0.3.0 \
-            --target main \
-            --title "v0.3.0 — Vibe Doctor & Safety Harness" \
+            --target 016def6 \
+            --title "v0.3.0 - Vibe Doctor & Safety Harness" \
             --generate-notes

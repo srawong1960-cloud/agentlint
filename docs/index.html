@@ -1071,7 +1071,7 @@
               <h3 class="stage-when">Inspect third-party files before loading</h3>
             </div>
             <div class="stage-detail">
-              <p>Run <code>agentlint check .</code> and <code>agentlint fix . --shield-env</code> after copying a <code>SKILL.md</code>, Cursor rule, or <code>.mcp.json</code>.</p>
+              <p>Run <code>agentlint check .</code> and <code>agentlint fix . --all</code> after copying a <code>SKILL.md</code>, Cursor rule, or <code>.mcp.json</code>.</p>
               <div class="stage-compare">
                 <div class="stage-box">
                   <div class="stage-box-title sev-err">Silent risks</div>
@@ -1079,7 +1079,7 @@
                 </div>
                 <div class="stage-box">
                   <div class="stage-box-title sev-ok">Automated fix</div>
-                  Flags every unsafe directive, strips hidden Unicode safely with <code>fix</code>, and validates <code>agentskills.io</code> frontmatter.
+                  Flags every unsafe directive, strips hidden Unicode, inserts missing <code>SKILL.md</code> / <code>.mdc</code> frontmatter stubs, and secures ignore shields via <code>fix --all</code>.
                 </div>
               </div>
             </div>
@@ -1111,7 +1111,7 @@
               <h3 class="stage-when">Sync wrappers and run inside chat</h3>
             </div>
             <div class="stage-detail">
-              <p>Keep <code>AGENTS.md</code> canonical with <code>agentlint sync</code>, attach <code>agentlint mcp</code> so Codex or Claude can audit on request, and export SARIF 2.1.0 to GitHub Code Scanning.</p>
+              <p>Keep <code>AGENTS.md</code> canonical with <code>agentlint sync</code>, snapshot legacy repos with <code>--write-baseline</code> / <code>--baseline</code>, attach <code>agentlint mcp</code> in chat, and export SARIF 2.1.0 to GitHub Code Scanning.</p>
             </div>
           </li>
         </ol>
@@ -1297,7 +1297,7 @@ args = ["mcp"]</pre>
                   <button type="button" class="btn-control copy-btn" data-copy-target="code-ci">Copy</button>
                 </div>
                 <pre id="code-ci">- name: Audit AI agent configs
-  uses: srawong1960-cloud/agentlint@v0.3.0
+  uses: srawong1960-cloud/agentlint@v0.4.0
   with:
     path: "."
     format: "sarif"
@@ -1322,7 +1322,7 @@ agentlint shield install
 # Option B: .pre-commit-config.yaml
 repos:
   - repo: https://github.com/srawong1960-cloud/agentlint
-    rev: v0.3.0
+    rev: v0.4.0
     hooks:
       - id: agentlint</pre>
                 <p class="panel-note">Option A installs a POSIX hook in <code>.git/hooks/pre-commit</code> without disturbing custom user hooks.</p>

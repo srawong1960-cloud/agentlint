@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from agentlint.analyzers.frontmatter import parse_yaml_frontmatter
 from agentlint.analyzers.security import strip_dangerous_unicode
 from agentlint.bootstrap import ensure_ignore_shields
 from agentlint.config import load_config
 from agentlint.discovery import discover_files
-from agentlint.models import ScanConfig
+from agentlint.models import DiscoveredFile, FileKind, ScanConfig
 
 SYNC_TARGETS: dict[str, tuple[str, str]] = {
     "claude": (
@@ -41,6 +43,7 @@ SYNC_TARGETS: dict[str, tuple[str, str]] = {
 class FileFixResult:
     file: str
     removed_unicode_chars: int = 0
+    added_frontmatter: str | None = None
 
 
 @dataclass
@@ -54,6 +57,10 @@ class FixSummary:
     def total_removed_chars(self) -> int:
         return sum(item.removed_unicode_chars for item in self.modified_files)
 
+    @property
+    def total_frontmatter_added(self) -> int:
+        return sum(1 for item in self.modified_files if item.added_frontmatter)
+
 
 @dataclass
 class SyncAction:
@@ -62,14 +69,46 @@ class SyncAction:
     status: str  # "created", "updated", "skipped", "would_create", "would_update"
 
 
+def _sanitize_skill_name(raw: str) -> str:
+    """Normalize a raw directory name to a valid agentskills.io kebab-case identifier."""
+    cleaned = re.sub(r"[^a-z0-9-]+", "-", raw.lower())
+    cleaned = re.sub(r"-{2,}", "-", cleaned).strip("-")
+    cleaned = cleaned[:64].strip("-")
+    return cleaned or "custom-skill"
+
+
+def build_skill_frontmatter(df: DiscoveredFile) -> str:
+    """Build a minimal agentskills.io-compliant YAML frontmatter block for SKILL.md."""
+    skill_name = _sanitize_skill_name(df.path.parent.name)
+    return (
+        "---\n"
+        f"name: {skill_name}\n"
+        f'description: "Instructions and workflows for {skill_name}."\n'
+        "---\n\n"
+    )
+
+
+def build_cursor_frontmatter(df: DiscoveredFile) -> str:
+    """Build a minimal YAML frontmatter block for Cursor .mdc rules."""
+    stem = _sanitize_skill_name(df.path.stem)
+    return (
+        "---\n"
+        f'description: "Scoped workspace rule for {stem}."\n'
+        "globs: []\n"
+        "alwaysApply: false\n"
+        "---\n\n"
+    )
+
+
 def fix_path(
     target: Path,
     dry_run: bool = False,
     shield_env: bool = False,
+    fix_frontmatter: bool = False,
     config: ScanConfig | None = None,
     config_path: Path | None = None,
 ) -> FixSummary:
-    """Safely strip dangerous hidden/bidi/tag Unicode characters from agent files."""
+    """Safely strip dangerous hidden Unicode and optionally stub missing frontmatter or ignore shields."""
     resolved = target.resolve()
     repo_root = resolved.parent if resolved.is_file() else resolved
     if config is None:
@@ -85,11 +124,29 @@ def fix_path(
             continue
 
         cleaned, removed = strip_dangerous_unicode(original)
-        if removed > 0:
+        added_frontmatter: str | None = None
+
+        if fix_frontmatter and df.kind in {FileKind.SKILL, FileKind.CURSOR_RULE}:
+            fields, _ = parse_yaml_frontmatter(cleaned)
+            if fields is None:
+                if df.kind == FileKind.SKILL:
+                    header = build_skill_frontmatter(df)
+                    added_frontmatter = "skill"
+                else:
+                    header = build_cursor_frontmatter(df)
+                    added_frontmatter = "cursor_rule"
+                body = cleaned.lstrip("\ufeff\r\n")
+                cleaned = f"{header}{body}" if body else header
+
+        if removed > 0 or added_frontmatter is not None:
             if not dry_run:
                 df.path.write_text(cleaned, encoding="utf-8")
             summary.modified_files.append(
-                FileFixResult(file=df.rel_path, removed_unicode_chars=removed)
+                FileFixResult(
+                    file=df.rel_path,
+                    removed_unicode_chars=removed,
+                    added_frontmatter=added_frontmatter,
+                )
             )
 
     if shield_env:

@@ -21,7 +21,8 @@
 - `src/agentlint/doctor.py`: 4-pillar 0–100 Vibe Readiness Doctor scorecard and badge generator.
 - `src/agentlint/bootstrap.py`: Stack-aware `AGENTS.md` smart generator and `.gitignore`/`.cursorignore`/`.claudeignore` secret shields.
 - `src/agentlint/shield.py`: One-command local Git pre-commit shield manager.
-- `src/agentlint/fixer.py`: Safe Unicode stripping (`fix`), secret shielding (`--shield-env`), and canonical `AGENTS.md` wrapper generation (`sync`).
+- `src/agentlint/baseline.py`: Incremental CI baseline hashing, serialization, and filtering.
+- `src/agentlint/fixer.py`: Safe Unicode stripping (`fix`), frontmatter stub insertion (`--frontmatter`), secret shielding (`--shield-env`), and canonical `AGENTS.md` wrapper generation (`sync`).
 - `src/agentlint/mcp_server.py`: Zero-dependency JSON-RPC 2.0 MCP stdio server (`agentlint mcp`) exposing 5 tools.
 - `src/agentlint/reporters.py`: Output formatters (`terminal`, `json`, `sarif`, `markdown`, `github`).
 - `src/agentlint/cli.py`: Command-line interface (`check`, `doctor`, `shield`, `fix`, `sync`, `stats`, `rules`, `init`, `mcp`).

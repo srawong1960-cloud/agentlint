@@ -1,0 +1,57 @@
+name: Scheduled Release v0.4.0
+
+on:
+  schedule:
+    # 2026-12-16 16:00 UTC+7 (Bangkok) == 09:00 UTC
+    - cron: "0 9 16 12 *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scheduled-release:
+    name: Verify & Publish v0.4.0 Release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check if v0.4.0 release already exists
+        id: check_release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v0.4.0 >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release v0.4.0 already exists; skipping."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Python
+        if: steps.check_release.outputs.exists != 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install, verify test suite, Vibe Doctor, and package build
+        if: steps.check_release.outputs.exists != 'true'
+        run: |
+          python -m pip install --upgrade pip build
+          pip install -e .
+          python -m unittest discover -s tests -v
+          agentlint check . --fail-on warning --no-color
+          agentlint doctor . --fail-under 90 --no-color
+          python -m build
+
+      - name: Create and publish GitHub Release v0.4.0
+        if: steps.check_release.outputs.exists != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v0.4.0 \
+            --target main \
+            --title "v0.4.0 - Incremental Baselines, Frontmatter Auto-Fix & Typed Python API" \
+            --generate-notes

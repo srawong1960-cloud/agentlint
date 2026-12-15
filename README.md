@@ -22,24 +22,54 @@ It catches Rules File Backdoor attacks (invisible Unicode smuggling and hidden H
 | **Starting a repo** | Agents guess build/test scripts or index `.env` files into context. | `agentlint init --smart` scans `package.json`, `pyproject.toml`, `go.mod`, or `Cargo.toml`, writes a verified `AGENTS.md`, and adds `.gitignore` / `.cursorignore` / `.claudeignore` shields. |
 | **Copying a `SKILL.md`, rule, or `.mcp.json`** | Hidden zero-width/bidi Unicode, `curl \| sh` pipes, unpinned `npx -y` servers, or permissive sandbox flags slip past visual review. | `agentlint check .` flags all 31 rules; `agentlint fix . --shield-env` strips invisible Unicode safely and secures ignore files. |
 | **Committing after a fast prompting session** | Accidental `.env` commits or hardcoded keys leak on `git push`. | `agentlint shield install` installs a local Git `pre-commit` hook (~0.2s) that blocks **only critical `ERROR` findings**, never warnings. |
-| **Using multiple AI tools & GitHub PRs** | `AGENTS.md`, `CLAUDE.md`, and `.cursorrules` drift apart, and PRs introduce unreviewed rule changes. | `agentlint sync` links wrappers to canonical `AGENTS.md`, `agentlint mcp` exposes 5 tools in chat, and `--format sarif` uploads findings to GitHub Code Scanning. |
+| **Using multiple AI tools & GitHub PRs** | `AGENTS.md`, `CLAUDE.md`, and `.cursorrules` drift apart, and PRs introduce unreviewed rule changes. | `agentlint sync` links wrappers to canonical `AGENTS.md`, `--write-baseline` / `--baseline` adopt CI incrementally without breaking builds, `agentlint mcp` exposes 5 tools in chat, and `--format sarif` uploads findings to GitHub Code Scanning. |
 
 ---
 
 ## Quick Start (3 Steps)
 
 ```bash
-# Install from GitHub (Python 3.11+, zero external runtime dependencies)
-pip install git+https://github.com/srawong1960-cloud/agentlint.git
+# Install via PyPI package name (`agentlint-cli` provides the `agentlint` command & module)
+# Or install the latest commit directly from GitHub (Python 3.11+, zero runtime dependencies)
+pip install agentlint-cli
+# pip install git+https://github.com/srawong1960-cloud/agentlint.git
 
 # 1. Detect your stack and generate AGENTS.md + .gitignore/.cursorignore/.claudeignore
 agentlint init --smart
 
-# 2. Install the non-intrusive local pre-commit hook (blocks ERRORs only)
+# 2. Fix hidden Unicode, missing SKILL.md / .mdc frontmatter, and ignore shields in one pass
+agentlint fix . --all
+
+# 3. Install the non-intrusive local pre-commit hook (blocks ERRORs only)
 agentlint shield install
 
-# 3. Check your 0-100 Vibe Readiness score and export a README badge
+# 4. Check your 0-100 Vibe Readiness score and export a README badge
 agentlint doctor . --badge
+```
+
+### Incremental CI Adoption (Baseline Mode)
+
+Already have an active repository with legacy findings? Snapshot current findings once and fail CI only when *new* regressions appear:
+
+```bash
+# Record existing findings to .agentlint-baseline.json
+agentlint check . --write-baseline
+
+# Fail CI only on findings not in the baseline
+agentlint check . --baseline --fail-on error
+```
+
+### Python Library API (`py.typed`)
+
+`agentlint` ships PEP 561 type markers and exports its scanner, doctor, auto-fixer, and baseline helpers:
+
+```python
+from pathlib import Path
+from agentlint import run_doctor, scan_path, write_baseline
+
+result = scan_path(Path("."))
+doctor = run_doctor(Path("."))
+print(doctor.score, doctor.grade, len(result.findings))
 ```
 
 ### Real Output on `examples/vulnerable_repo`
@@ -175,7 +205,7 @@ args = ["mcp"]
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/srawong1960-cloud/agentlint
-    rev: v0.3.0
+    rev: v0.4.0
     hooks:
       - id: agentlint
 ```
@@ -183,7 +213,7 @@ repos:
 ```yaml
 # GitHub Actions + SARIF 2.1.0 Code Scanning
 - name: Audit AI agent configs
-  uses: srawong1960-cloud/agentlint@v0.3.0
+  uses: srawong1960-cloud/agentlint@v0.4.0
   with:
     path: "."
     format: "sarif"

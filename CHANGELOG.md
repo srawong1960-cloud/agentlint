@@ -2,11 +2,19 @@
 
 All notable changes to `agentlint` will be documented in this file.
 
+## [0.4.0] - 2026-12-16
+
+### Added
+- **Incremental CI Baselines (`--write-baseline` / `--baseline`)**: Record existing findings to `.agentlint-baseline.json` using stable line-independent fingerprints `(rule_id, file, message)` so existing repositories can adopt `agentlint` immediately without failing CI on legacy tech debt.
+- **Expanded Auto-Fix (`agentlint fix --frontmatter` / `--all`)**: Automatically inserts valid `agentskills.io` YAML frontmatter stubs (`SKL001`) using sanitized parent directory names and scoped Cursor `.mdc` headers (`CUR001`), alongside invisible Unicode stripping and `--shield-env`.
+- **Typed Public Python API (`py.typed`)**: Exports `scan_path`, `run_doctor`, `fix_path`, `sync_wrappers`, `detect_stack`, `write_baseline`, `load_baseline`, `filter_with_baseline`, `install_shield`, `shield_status`, `uninstall_shield`, `RULES`, and core models directly from `agentlint`.
+- **PyPI Package Identity & Maintenance Hygiene**: Renamed distribution metadata to `agentlint-cli` (avoiding collision on PyPI while preserving the `agentlint` CLI command and module), added `.github/dependabot.yml`, and published `docs/LAUNCH.md`.
+
 ## [0.3.0] - 2026-12-15
 
 ### Added
 - **Vibe Readiness Doctor (`agentlint doctor`)**: Computes a 0–100 score and letter grade (`A`–`F`) across 4 weighted pillars (`Security & Secret Shield`, `Context Hygiene & Anti-Rot`, `Agent & Skill Config Integrity`, `Git & CI Safety Net`), with Terminal/JSON/Markdown outputs, `--badge` Shields.io generator, `--fail-under` CI gate, and automatic ASCII fallback for non-UTF-8 consoles.
-- **Vibe-Coding Hygiene Rules (`VIB001–VIB003`)** (bringing total built-in rules to 30):
+- **Vibe-Coding Hygiene Rules (`VIB001–VIB003`)** (bringing total built-in rules to 31):
   - `VIB001`: Flags `.env`, `.env.*`, `*.pem`, `*.key`, `id_rsa`, `id_ed25519`, `.npmrc`, `.pypirc` not excluded by `.gitignore` (with `!` negation support and safe template exclusions).
   - `VIB002`: Flags sensitive `.env` / key files unshielded by `.cursorignore` or `.claudeignore`.
   - `VIB003`: Flags `npm`/`pnpm`/`yarn`/`bun` scripts referenced in root instruction files that do not exist in `package.json`.

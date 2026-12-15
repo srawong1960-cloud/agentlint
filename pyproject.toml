@@ -3,8 +3,8 @@ requires = ["hatchling>=1.24.0"]
 build-backend = "hatchling.build"
 
 [project]
-name = "agentlint"
-version = "0.3.0"
+name = "agentlint-cli"
+version = "0.4.0"
 description = "Fast, zero-dependency Vibe Doctor, security auditor, auto-fixer, and MCP server for AI coding agent configs (AGENTS.md, CLAUDE.md, SKILL.md, Cursor, Codex, MCP)."
 readme = "README.md"
 license = { text = "MIT" }

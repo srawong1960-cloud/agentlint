@@ -7,6 +7,12 @@ import sys
 from pathlib import Path
 
 from agentlint import __version__
+from agentlint.baseline import (
+    DEFAULT_BASELINE_FILENAME,
+    filter_with_baseline,
+    load_baseline,
+    write_baseline,
+)
 from agentlint.bootstrap import (
     detect_stack,
     ensure_ignore_shields,
@@ -112,6 +118,22 @@ def build_parser() -> argparse.ArgumentParser:
         help="Write formatted report to a file in addition to stdout",
     )
     p_check.add_argument(
+        "--baseline",
+        nargs="?",
+        const=Path(DEFAULT_BASELINE_FILENAME),
+        default=None,
+        type=Path,
+        help="Suppress findings recorded in a baseline JSON file so CI fails only on new issues",
+    )
+    p_check.add_argument(
+        "--write-baseline",
+        nargs="?",
+        const=Path(DEFAULT_BASELINE_FILENAME),
+        default=None,
+        type=Path,
+        help="Record current findings into a baseline JSON file and exit 0",
+    )
+    p_check.add_argument(
         "--no-color",
         action="store_true",
         help="Disable ANSI colors in terminal output",
@@ -190,6 +212,16 @@ def build_parser() -> argparse.ArgumentParser:
         "--shield-env",
         action="store_true",
         help="Also add .env/private-key shield rules to .gitignore, .cursorignore, and .claudeignore",
+    )
+    p_fix.add_argument(
+        "--frontmatter",
+        action="store_true",
+        help="Add missing YAML frontmatter stubs to SKILL.md (SKL001) and Cursor .mdc (CUR001) files",
+    )
+    p_fix.add_argument(
+        "--all",
+        action="store_true",
+        help="Apply all safe fixes (hidden Unicode + --frontmatter + --shield-env)",
     )
     p_fix.add_argument(
         "--config",
@@ -297,6 +329,23 @@ def _cmd_check(args: argparse.Namespace) -> int:
         cfg.disabled_rules |= ignored
 
     result = scan_path(target, config=cfg)
+
+    if args.write_baseline is not None:
+        baseline_path = Path(args.write_baseline)
+        count = write_baseline(result, baseline_path)
+        print(f"Wrote {count} baseline finding(s) to {baseline_path}")
+        return 0
+
+    suppressed = 0
+    if args.baseline is not None:
+        baseline_path = Path(args.baseline)
+        try:
+            baseline_fps = load_baseline(baseline_path)
+        except (FileNotFoundError, ValueError, OSError) as exc:
+            print(f"agentlint: {exc}", file=sys.stderr)
+            return 2
+        result, suppressed = filter_with_baseline(result, baseline_fps)
+
     use_color = (not args.no_color) and sys.stdout.isatty()
     report = format_report(result, fmt=args.format, use_color=use_color)
 
@@ -305,6 +354,8 @@ def _cmd_check(args: argparse.Namespace) -> int:
         args.output.write_text(report + "\n", encoding="utf-8")
 
     print(report)
+    if args.format == "terminal" and suppressed > 0:
+        print(f"Baseline suppressed {suppressed} existing finding(s).", file=sys.stderr)
     return 1 if result.should_fail(args.fail_on) else 0
 
 
@@ -368,18 +419,26 @@ def _cmd_fix(args: argparse.Namespace) -> int:
     summary = fix_path(
         target,
         dry_run=args.dry_run,
-        shield_env=args.shield_env,
+        shield_env=args.shield_env or args.all,
+        fix_frontmatter=args.frontmatter or args.all,
         config_path=args.config,
     )
     if not summary.modified_files:
-        print(f"Scanned {summary.scanned_files} file(s): no dangerous hidden Unicode characters found.")
+        print(f"Scanned {summary.scanned_files} file(s): no file content fixes needed.")
     else:
-        verb = "Would strip" if summary.dry_run else "Stripped"
+        verb_strip = "Would strip" if summary.dry_run else "Stripped"
+        verb_add = "Would add" if summary.dry_run else "Added"
         for item in summary.modified_files:
-            print(f"{verb} {item.removed_unicode_chars} hidden Unicode char(s) from {item.file}")
+            if item.removed_unicode_chars > 0:
+                print(
+                    f"{verb_strip} {item.removed_unicode_chars} hidden Unicode char(s) from {item.file}"
+                )
+            if item.added_frontmatter:
+                print(f"{verb_add} {item.added_frontmatter} YAML frontmatter stub to {item.file}")
         print(
-            f"Summary: {verb.lower()} {summary.total_removed_chars} char(s) across "
-            f"{len(summary.modified_files)}/{summary.scanned_files} file(s)."
+            f"Summary: updated {len(summary.modified_files)}/{summary.scanned_files} file(s) "
+            f"(removed {summary.total_removed_chars} hidden char(s), "
+            f"added {summary.total_frontmatter_added} frontmatter header(s))."
         )
 
     for rel_file, added in summary.shielded_files:
