@@ -111,11 +111,18 @@ def handle_rpc_request(request: dict[str, Any]) -> dict[str, Any] | None:
     """Process a single JSON-RPC 2.0 request and return a response dict (or None for notifications)."""
     method = request.get("method")
     req_id = request.get("id")
-    params = request.get("params") or {}
+    raw_params = request.get("params")
 
     # Notifications have no `id` and expect no response
     if method == "notifications/initialized" or req_id is None:
         return None
+
+    if raw_params is None:
+        params: dict[str, Any] = {}
+    elif isinstance(raw_params, dict):
+        params = raw_params
+    else:
+        return _err(req_id, -32602, "Invalid params: expected an object.")
 
     if method == "initialize":
         return _ok(
@@ -138,27 +145,46 @@ def handle_rpc_request(request: dict[str, Any]) -> dict[str, Any] | None:
 
     if method == "tools/call":
         tool_name = params.get("name", "")
-        arguments = params.get("arguments") or {}
+        raw_args = params.get("arguments")
+        if raw_args is None:
+            arguments: dict[str, Any] = {}
+        elif isinstance(raw_args, dict):
+            arguments = raw_args
+        else:
+            return _err(req_id, -32602, "Invalid tool arguments: expected an object.")
         return _handle_tool_call(req_id, str(tool_name), arguments)
 
     return _err(req_id, -32601, f"Method not found: {method}")
+
+
+def _resolve_target_path(arguments: dict[str, Any]) -> Path:
+    raw = arguments.get("path")
+    if raw is None or (isinstance(raw, str) and not raw.strip()):
+        return Path(".")
+    return Path(str(raw))
 
 
 def _handle_tool_call(
     req_id: Any, tool_name: str, arguments: dict[str, Any]
 ) -> dict[str, Any]:
     if tool_name == "agentlint_check":
-        target = Path(str(arguments.get("path", ".")))
-        if not target.exists():
-            return _tool_text(req_id, f"Path not found: {target}", is_error=True)
-        result = scan_path(target)
+        try:
+            target = _resolve_target_path(arguments)
+            if not target.exists():
+                return _tool_text(req_id, f"Path not found: {target}", is_error=True)
+            result = scan_path(target)
+        except (OSError, ValueError) as exc:
+            return _tool_text(req_id, f"Invalid path: {exc}", is_error=True)
         return _tool_text(req_id, format_json(result))
 
     if tool_name == "agentlint_stats":
-        target = Path(str(arguments.get("path", ".")))
-        if not target.exists():
-            return _tool_text(req_id, f"Path not found: {target}", is_error=True)
-        result = scan_path(target)
+        try:
+            target = _resolve_target_path(arguments)
+            if not target.exists():
+                return _tool_text(req_id, f"Path not found: {target}", is_error=True)
+            result = scan_path(target)
+        except (OSError, ValueError) as exc:
+            return _tool_text(req_id, f"Invalid path: {exc}", is_error=True)
         payload = {
             "files_scanned": len(result.files),
             "total_instruction_tokens": result.total_tokens,
@@ -177,7 +203,7 @@ def _handle_tool_call(
         return _tool_text(req_id, json.dumps(payload, indent=2, ensure_ascii=False))
 
     if tool_name == "agentlint_explain_rule":
-        rid = str(arguments.get("rule_id", "")).strip().upper()
+        rid = str(arguments.get("rule_id") or "").strip().upper()
         rule = RULES.get(rid)
         if rule is None:
             return _tool_text(
@@ -196,18 +222,24 @@ def _handle_tool_call(
         return _tool_text(req_id, json.dumps(payload, indent=2, ensure_ascii=False))
 
     if tool_name == "agentlint_doctor":
-        target = Path(str(arguments.get("path", ".")))
-        if not target.exists():
-            return _tool_text(req_id, f"Path not found: {target}", is_error=True)
-        report = run_doctor(target)
+        try:
+            target = _resolve_target_path(arguments)
+            if not target.exists():
+                return _tool_text(req_id, f"Path not found: {target}", is_error=True)
+            report = run_doctor(target)
+        except (OSError, ValueError) as exc:
+            return _tool_text(req_id, f"Invalid path: {exc}", is_error=True)
         return _tool_text(req_id, format_doctor_report(report, fmt="json"))
 
     if tool_name == "agentlint_init_preview":
-        target = Path(str(arguments.get("path", ".")))
-        if not target.exists():
-            return _tool_text(req_id, f"Path not found: {target}", is_error=True)
-        profile = detect_stack(target)
-        rendered = render_smart_agents_md(target, profile)
+        try:
+            target = _resolve_target_path(arguments)
+            if not target.exists():
+                return _tool_text(req_id, f"Path not found: {target}", is_error=True)
+            profile = detect_stack(target)
+            rendered = render_smart_agents_md(target, profile)
+        except (OSError, ValueError) as exc:
+            return _tool_text(req_id, f"Invalid path: {exc}", is_error=True)
         payload = {
             "stack": {
                 "languages": profile.languages,

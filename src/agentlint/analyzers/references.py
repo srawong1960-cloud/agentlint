@@ -17,6 +17,7 @@ _BACKTICK_PATH_RE = re.compile(
 )
 
 _URL_PREFIXES = ("http://", "https://", "mailto:", "tel:", "ftp://", "file://", "#")
+_URI_SCHEME_RE = re.compile(r"^[a-z][a-z0-9+.-]*://")
 
 _KNOWN_NON_PATHS = {
     "text/plain",
@@ -45,7 +46,7 @@ _COMMON_FILE_EXTENSIONS = {
 
 def _should_skip_candidate(candidate: str) -> bool:
     low = candidate.lower()
-    if any(low.startswith(prefix) for prefix in _URL_PREFIXES):
+    if any(low.startswith(prefix) for prefix in _URL_PREFIXES) or _URI_SCHEME_RE.match(low):
         return True
     if low in _KNOWN_NON_PATHS:
         return True
@@ -73,10 +74,13 @@ def _path_exists(candidate: str, file_dir: Path, repo_root: Path) -> bool:
     if not clean:
         return True
     # Check relative to the instruction file's directory AND relative to repo root
-    if (file_dir / clean).exists():
-        return True
-    if (repo_root / clean).exists():
-        return True
+    try:
+        if (file_dir / clean).exists():
+            return True
+        if (repo_root / clean).exists():
+            return True
+    except (OSError, ValueError):
+        return False
     return False
 
 

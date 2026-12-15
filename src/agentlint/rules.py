@@ -1,4 +1,4 @@
-"""Canonical rule registry for agentlint (30 built-in rules)."""
+"""Canonical rule registry for agentlint (31 built-in rules)."""
 
 from __future__ import annotations
 

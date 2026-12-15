@@ -332,7 +332,11 @@ def _cmd_check(args: argparse.Namespace) -> int:
 
     if args.write_baseline is not None:
         baseline_path = Path(args.write_baseline)
-        count = write_baseline(result, baseline_path)
+        try:
+            count = write_baseline(result, baseline_path)
+        except OSError as exc:
+            print(f"agentlint: failed to write baseline {baseline_path}: {exc}", file=sys.stderr)
+            return 2
         print(f"Wrote {count} baseline finding(s) to {baseline_path}")
         return 0
 
@@ -347,11 +351,19 @@ def _cmd_check(args: argparse.Namespace) -> int:
         result, suppressed = filter_with_baseline(result, baseline_fps)
 
     use_color = (not args.no_color) and sys.stdout.isatty()
-    report = format_report(result, fmt=args.format, use_color=use_color)
+    encoding = (getattr(sys.stdout, "encoding", "") or "utf-8").lower()
+    ascii_only = "utf" not in encoding
+    report = format_report(
+        result, fmt=args.format, use_color=use_color, ascii_only=ascii_only
+    )
 
     if args.output is not None:
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(report + "\n", encoding="utf-8")
+        try:
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(report + "\n", encoding="utf-8")
+        except OSError as exc:
+            print(f"agentlint: failed to write report {args.output}: {exc}", file=sys.stderr)
+            return 2
 
     print(report)
     if args.format == "terminal" and suppressed > 0:

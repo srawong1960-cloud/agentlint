@@ -1,6 +1,15 @@
 # Maintainer Launch Kit
 
-This guide covers publishing `agentlint-cli` to PyPI with Trusted Publishing (OIDC), announcing the project cleanly, and preparing the OpenAI Codex for Open Source application.
+This guide covers installing `agentlint` today from GitHub, publishing `agentlint-cli` to PyPI with Trusted Publishing (OIDC), announcing the project cleanly, and preparing the OpenAI Codex for Open Source application.
+
+## Current Primary Install (Pre-PyPI)
+
+`agentlint-cli` is not yet published on PyPI. Until the initial PyPI release is published, use the working GitHub install command everywhere in public docs and announcements:
+
+```bash
+pip install git+https://github.com/srawong1960-cloud/agentlint.git
+agentlint --version
+```
 
 ## 1. PyPI Trusted Publishing Setup (`agentlint-cli`)
 
@@ -14,7 +23,7 @@ The distribution name in `pyproject.toml` is `agentlint-cli` (providing the `age
    - **Workflow name:** `release.yml`
    - **Environment name:** `pypi`
 3. In GitHub (`srawong1960-cloud/agentlint`), open **Actions -> Publish to PyPI -> Run workflow** (`main`) to publish the wheel and sdist via OIDC with no long-lived API tokens.
-4. Verify in a clean environment:
+4. Once published, verify in a clean environment (currently pending first PyPI publish):
 
 ```bash
 pip install agentlint-cli
@@ -27,7 +36,7 @@ agentlint --version
 - Zero runtime dependencies, 100% offline deterministic execution, masked secret outputs.
 - Cross-platform CI (`ubuntu-latest`, `windows-latest`, `macos-latest`) on Python 3.11-3.14.
 - Versioned releases (`v0.2.0`, `v0.3.0`, `v0.4.0`), `CHANGELOG.md`, `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `.github/dependabot.yml`.
-- Real PyPI package (`agentlint-cli`) + organic developer adoption (GitHub stars, issues, PRs, PyPI downloads).
+- Installable now via `pip install git+https://github.com/srawong1960-cloud/agentlint.git` (PyPI `agentlint-cli` pending Trusted Publishing setup) + organic developer adoption (GitHub stars, issues, PRs).
 
 ## 3. Authentic Community Launch Drafts
 
@@ -53,6 +62,7 @@ What is included:
 - `--write-baseline` / `--baseline` for incremental CI adoption plus SARIF 2.1.0 output.
 - `agentlint mcp` stdio server exposing 5 tools directly to Codex, Claude Code, and Cursor.
 
+Install: pip install git+https://github.com/srawong1960-cloud/agentlint.git
 Repo: https://github.com/srawong1960-cloud/agentlint
 Docs: https://srawong1960-cloud.github.io/agentlint/
 
@@ -76,6 +86,56 @@ I wrote `agentlint` to catch those locally (~0.2s) and in CI with pure Python 3.
 - `agentlint check . --write-baseline` / `--baseline` so existing repos can adopt CI checks incrementally
 - `agentlint mcp` zero-dep JSON-RPC 2.0 server so your coding agent can inspect findings itself
 
+Install: pip install git+https://github.com/srawong1960-cloud/agentlint.git
 GitHub: https://github.com/srawong1960-cloud/agentlint
 Rule Explorer: https://srawong1960-cloud.github.io/agentlint/
+```
+
+## 4. OpenAI Codex for OSS Application Copy
+
+Ready-to-paste copy for the OpenAI Codex for Open Source application form. All metrics and links below match the current repository state.
+
+### Project Links & Metadata
+
+```text
+Project Name: agentlint
+Distribution Name (pyproject.toml): agentlint-cli (PyPI publish pending; installable from GitHub)
+Install Command: pip install git+https://github.com/srawong1960-cloud/agentlint.git
+GitHub URL: https://github.com/srawong1960-cloud/agentlint
+Live Docs URL: https://srawong1960-cloud.github.io/agentlint/
+License: MIT
+```
+
+### Project Summary
+
+```text
+agentlint is an open-source, zero-dependency Python 3.11+ static security and context-hygiene linter for AI coding agent repository configurations. It audits AGENTS.md, CLAUDE.md, GEMINI.md, SKILL.md, Cursor .mdc rules, .codex/config.toml, .claude/settings.json, mcp.json/.mcp.json, and secret ignore files (.gitignore, .cursorignore, .claudeignore) completely offline. It helps developers and maintainers catch Rules File Backdoor Unicode smuggling, hardcoded credentials, unsafe sandbox/approval overrides, broken file or script references, and instruction token bloat before commits or agent execution.
+```
+
+### Why It Directly Helps Codex & OSS Maintainers
+
+```text
+Open source repositories increasingly ship AGENTS.md, SKILL.md, .codex/config.toml, and MCP configs for contributors using OpenAI Codex and peer coding agents. Without deterministic checks, PRs and copied skills can introduce:
+1. Unsafe Codex repository settings: PRM001 and PRM002 flag `sandbox_mode = "danger-full-access"` and `approval_policy = "never"` in `.codex/config.toml` (including `[profiles.*]`), while MCP001-MCP005 catch malformed TOML/JSON, plaintext `env` secrets, unpinned `npx`/`uvx` servers, missing entrypoints, and non-local `http://` endpoints.
+2. Rules File Backdoor & secret leaks: SEC001-SEC006 and VIB001-VIB002 detect invisible zero-width/bidi/Tag Unicode (`U+E0000..U+E007F`), suspicious hidden HTML comments, prompt-injection bypass phrases, hardcoded API keys/PEMs, and unignored `.env` or private key files.
+3. Context rot in AGENTS.md and SKILL.md: SKL001-SKL004 validate `SKILL.md` against the agentskills.io specification, REF001 and VIB003 catch stale repo paths and missing `package.json` scripts, TOK001-TOK004 guard token budgets, and DRF001-DRF002 detect multi-agent config drift.
+4. Frictionless maintainer adoption: Maintainers can bootstrap repos with `agentlint init --smart`, auto-clean Unicode and scaffold frontmatter via `agentlint fix --all`, enforce local `ERROR`-only pre-commit checks via `agentlint shield install`, adopt CI incrementally with `--write-baseline` / `--baseline` and SARIF 2.1.0, or expose 5 native tools directly inside Codex via `agentlint mcp` in `.codex/config.toml`.
+```
+
+### Technical Architecture
+
+```text
+agentlint is implemented strictly on the Python 3.11+ standard library with zero external runtime dependencies, zero network imports (no urllib, http, or socket usage), and zero subprocess calls. It combines deterministic file discovery, Unicode and pattern scanning, native JSON/TOML (`tomllib`) config validation, secret masking before terminal/JSON/SARIF/Markdown rendering, a weighted 0-100 Vibe Readiness Doctor (`agentlint doctor`), a PEP 561 typed Python API (`py.typed`), and a built-in JSON-RPC 2.0 stdio MCP server (`agentlint mcp`) exposing `agentlint_doctor`, `agentlint_check`, `agentlint_init_preview`, `agentlint_stats`, and `agentlint_explain_rule`.
+```
+
+### Verified Metrics
+
+```text
+- Rules: 31 deterministic built-in rules across 9 categories (14 error, 14 warning, 3 info)
+- Tests: 50+ passing unit tests (stdlib `unittest`)
+- Runtime Dependencies: 0 (pure Python 3.11+ standard library)
+- Execution Model: 100% offline, deterministic static analysis
+- License: MIT
+- GitHub URL: https://github.com/srawong1960-cloud/agentlint
+- Live Docs URL: https://srawong1960-cloud.github.io/agentlint/
 ```

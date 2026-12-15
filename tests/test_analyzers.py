@@ -305,6 +305,51 @@ class TestMcpAndDriftAnalyzers(unittest.TestCase):
             self.assertNotIn("DRF001", linked_ids)
             self.assertNotIn("DRF002", linked_ids)
 
+    def test_mcp005_http_host_variants_and_single_file_claude_settings(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / ".mcp.json").write_text(
+                """{
+  "mcpServers": {
+    "ipv6_local": {"url": "http://[::1]:3000/sse"},
+    "loopback_user": {"url": "http://dev@127.0.0.1:8080/mcp"},
+    "lookalike": {"url": "http://localhost.evil.com/mcp"},
+    "uppercase_http": {"url": "HTTP://remote.example.com/sse"}
+  }
+}""",
+                encoding="utf-8",
+            )
+            res = scan_path(root)
+            mcp005 = [f for f in res.findings if f.rule_id == "MCP005"]
+            self.assertEqual(len(mcp005), 2)
+            joined = " ".join(f.message for f in mcp005)
+            self.assertIn("lookalike", joined)
+            self.assertIn("uppercase_http", joined)
+
+            claude_dir = root / ".claude"
+            claude_dir.mkdir()
+            settings = claude_dir / "settings.json"
+            settings.write_text(
+                '{"permissions": {"defaultMode": "dontAsk"}}', encoding="utf-8"
+            )
+            single_res = scan_path(settings)
+            self.assertIn("PRM003", {f.rule_id for f in single_res.findings})
+
+    def test_windows_backslash_ignore_paths_and_uri_schemes_in_refs(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            drafts = root / "docs" / "drafts"
+            drafts.mkdir(parents=True)
+            (drafts / "AGENTS.md").write_text("# Draft\nHidden\u200b\n", encoding="utf-8")
+            (root / "AGENTS.md").write_text(
+                "# AGENTS\nProject instructions with plenty of context words. Open [IDE](vscode://file/app/main.py) or `ssh://git@example.com/repo`.\n",
+                encoding="utf-8",
+            )
+            cfg = ScanConfig(ignore_paths=["docs\\drafts\\"])
+            res = scan_path(root, config=cfg)
+            self.assertEqual([df.rel_path for df in res.files], ["AGENTS.md"])
+            self.assertEqual(res.findings, [])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -21,7 +21,10 @@ _ANSI = {
 
 
 def format_report(
-    result: ScanResult, fmt: str = "terminal", use_color: bool = True
+    result: ScanResult,
+    fmt: str = "terminal",
+    use_color: bool = True,
+    ascii_only: bool = False,
 ) -> str:
     fmt = fmt.lower()
     if fmt == "json":
@@ -32,7 +35,7 @@ def format_report(
         return format_markdown(result)
     if fmt == "github":
         return format_github(result)
-    return format_terminal(result, use_color=use_color)
+    return format_terminal(result, use_color=use_color, ascii_only=ascii_only)
 
 
 def _c(text: str, color: str, enabled: bool) -> str:
@@ -41,10 +44,13 @@ def _c(text: str, color: str, enabled: bool) -> str:
     return f"{_ANSI[color]}{text}{_ANSI['reset']}"
 
 
-def format_terminal(result: ScanResult, use_color: bool = True) -> str:
+def format_terminal(
+    result: ScanResult, use_color: bool = True, ascii_only: bool = False
+) -> str:
     lines: list[str] = []
+    sep = "-" if ascii_only else "—"
     header = (
-        f"agentlint v{__version__} — scanned {len(result.files)} file(s), "
+        f"agentlint v{__version__} {sep} scanned {len(result.files)} file(s), "
         f"~{result.total_tokens:,} instruction tokens"
     )
     lines.append(_c(header, "bold", use_color))

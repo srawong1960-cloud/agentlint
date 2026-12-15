@@ -73,7 +73,7 @@ def classify_file(path: Path, rel_posix: str) -> tuple[FileKind, str] | None:
 
 def _is_ignored(rel_posix: str, name: str, ignore_entries: list[str]) -> bool:
     for entry in ignore_entries:
-        norm = entry.strip("/").replace("\\", "/")
+        norm = entry.replace("\\", "/").strip("/")
         if not norm:
             continue
         if name == norm or rel_posix == norm or rel_posix.startswith(norm + "/"):
@@ -88,7 +88,7 @@ def discover_files(target: Path, config: ScanConfig) -> list[DiscoveredFile]:
 
     if target.is_file():
         rel_posix = target.name
-        classification = classify_file(target, rel_posix)
+        classification = classify_file(target, target.as_posix())
         if classification is None:
             suffix = target.suffix.lower()
             if suffix == ".json":

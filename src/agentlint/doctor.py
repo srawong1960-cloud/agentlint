@@ -334,11 +334,6 @@ def format_doctor_report(
         ("+", "+", "+", "+", "|") if ascii_only else ("╭", "╮", "╰", "╯", "│")
     )
 
-    lines = [
-        f"{tl}{h_rule}{tr}",
-        f"{v}  agentlint v{__version__} - Vibe Readiness Doctor{' ' * 24}{v}",
-        f"{v}  Score: {_c(f'{report.score}/100 (Grade {report.grade})', grade_color, use_color)}{' ' * (40 if not use_color else 31)}{v}",
-    ]
     # Keep clean borders without ANSI length distortion
     header_plain = f"  agentlint v{__version__} - Vibe Readiness Doctor"
     score_plain = f"  Score: {report.score}/100 (Grade {report.grade})"

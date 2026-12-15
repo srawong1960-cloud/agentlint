@@ -1388,12 +1388,12 @@
             <div class="install-modes">
               <span class="install-label">Quick Install (Python 3.11+)</span>
               <div class="mode-switch" role="group" aria-label="Install source">
-                <button type="button" class="mode-btn" id="install-pypi" aria-pressed="true">PyPI</button>
-                <button type="button" class="mode-btn" id="install-git" aria-pressed="false">GitHub</button>
+                <button type="button" class="mode-btn" id="install-git" aria-pressed="true">GitHub</button>
+                <button type="button" class="mode-btn" id="install-pypi" aria-pressed="false">PyPI (Pending)</button>
               </div>
             </div>
             <div class="install-strip">
-              <code class="install-cmd" id="install-cmd">pip install agentlint-cli</code>
+              <code class="install-cmd" id="install-cmd">pip install git+https://github.com/srawong1960-cloud/agentlint.git</code>
               <button type="button" class="copy-btn" data-copy-target="install-cmd">Copy</button>
             </div>
             <span id="copy-status" class="sr-only" aria-live="polite"></span>

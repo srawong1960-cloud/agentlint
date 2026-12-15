@@ -156,6 +156,40 @@ class TestMcpStdioServer(unittest.TestCase):
             rule_payload = json.loads(responses[5]["result"]["content"][0]["text"])
             self.assertEqual(rule_payload["rule_id"], "SKL001")
 
+    def test_mcp_handles_malformed_params_and_invalid_paths_gracefully(self) -> None:
+        requests = [
+            {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": ["bad"]},
+            {
+                "jsonrpc": "2.0",
+                "id": 2,
+                "method": "tools/call",
+                "params": {"name": "agentlint_check", "arguments": ["not-an-object"]},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 3,
+                "method": "tools/call",
+                "params": {"name": "agentlint_check", "arguments": {"path": "bad\x00path"}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 4,
+                "method": "tools/call",
+                "params": {"name": "agentlint_explain_rule", "arguments": {"rule_id": None}},
+            },
+        ]
+        stdin = io.StringIO("\n".join(json.dumps(r) for r in requests) + "\n")
+        stdout = io.StringIO()
+        rc = run_stdio_server(stdin=stdin, stdout=stdout)
+        self.assertEqual(rc, 0)
+
+        responses = [json.loads(line) for line in stdout.getvalue().splitlines() if line.strip()]
+        self.assertEqual(len(responses), 4)
+        self.assertEqual(responses[0]["error"]["code"], -32602)
+        self.assertEqual(responses[1]["error"]["code"], -32602)
+        self.assertTrue(responses[2]["result"]["isError"])
+        self.assertTrue(responses[3]["result"]["isError"])
+
 
 if __name__ == "__main__":
     unittest.main()

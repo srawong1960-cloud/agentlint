@@ -61,10 +61,10 @@
 ## Quick Start
 
 ```bash
-# Install from PyPI (`agentlint-cli` installs the `agentlint` CLI and module)
-pip install agentlint-cli
-# Or install the latest development commit from GitHub (Python 3.11+, zero runtime deps)
-# pip install git+https://github.com/srawong1960-cloud/agentlint.git
+# Install from GitHub (Python 3.11+, zero runtime dependencies)
+pip install git+https://github.com/srawong1960-cloud/agentlint.git
+# PyPI package (`agentlint-cli`) is pending initial release:
+# pip install agentlint-cli
 
 # 1. Detect your stack and generate AGENTS.md + .gitignore/.cursorignore/.claudeignore
 agentlint init --smart

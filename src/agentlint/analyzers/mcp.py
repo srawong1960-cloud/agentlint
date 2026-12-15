@@ -6,7 +6,6 @@ import json
 import re
 import tomllib
 from typing import Any
-from urllib.parse import urlparse
 
 from agentlint.models import DiscoveredFile, FileKind, Finding, Severity
 
@@ -18,6 +17,22 @@ _PLACEHOLDER_RE = re.compile(
     r"^(?:your[_-]|changeme|replace[_-]|placeholder|xxx+|<.+>|\.\.\.)", re.I
 )
 _VERSION_PIN_RE = re.compile(r"(?:@[^/]+$)|(?:==|>=|<=|~=|@)\d")
+
+
+def _extract_http_host(url: str) -> str | None:
+    """Return lowercase hostname if url uses the unencrypted http:// scheme."""
+    trimmed = url.strip()
+    if not trimmed.lower().startswith("http://"):
+        return None
+    rest = trimmed[7:]
+    authority = rest.split("/", 1)[0].split("?", 1)[0].split("#", 1)[0]
+    if "@" in authority:
+        authority = authority.rsplit("@", 1)[-1]
+    if authority.startswith("["):
+        end_bracket = authority.find("]")
+        if end_bracket != -1:
+            return authority[1:end_bracket].lower()
+    return authority.split(":", 1)[0].lower()
 
 
 def _extract_servers(data: dict[str, Any]) -> dict[str, Any]:
@@ -151,8 +166,8 @@ def analyze_mcp_config(df: DiscoveredFile, text: str) -> list[Finding]:
 
         # MCP005: Non-HTTPS remote URL
         if isinstance(url, str):
-            parsed_url = urlparse(url)
-            if parsed_url.scheme == "http" and parsed_url.hostname not in {
+            host = _extract_http_host(url)
+            if host is not None and host not in {
                 "localhost",
                 "127.0.0.1",
                 "::1",
