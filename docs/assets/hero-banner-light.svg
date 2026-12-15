@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">agentlint: Static Security and Context Hygiene Linter</title>
+  <desc id="desc">Light theme hero banner showing the agentlint emblem, key stats, and Before versus After Vibe Readiness Doctor scorecard (27/100 Grade F to 100/100 Grade A).</desc>
+  <defs>
+    <linearGradient id="bgLight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="60%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F1F5F9"/>
+    </linearGradient>
+    <linearGradient id="amberGradL" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <linearGradient id="emeraldGradL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1200" height="360" rx="18" fill="url(#bgLight)"/>
+  <rect x="1" y="1" width="1198" height="358" rx="17" fill="none" stroke="#CBD5E1" stroke-width="2"/>
+
+  <!-- Subtle architectural vertical divider -->
+  <line x1="650" y1="24" x2="650" y2="336" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- SUBJECT 1: Brand Emblem & Value Proposition (Left) -->
+  <g transform="translate(52, 52)">
+    <!-- Geometric Shield Icon -->
+    <rect x="0" y="0" width="60" height="60" rx="14" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+    <path d="M30 12 L46 19 V31 C46 41 39 48 30 51 C21 48 14 41 14 31 V19 Z" fill="none" stroke="#B45309" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M23 31 L28 36 L38 25" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Version Pill -->
+    <rect x="76" y="14" width="184" height="30" rx="15" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2"/>
+    <circle cx="94" cy="29" r="4.5" fill="#059669"/>
+    <text x="108" y="34" fill="#0F172A" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="600">v0.4.0 · PYPI CLI</text>
+
+    <!-- Title & Subtitle -->
+    <text x="0" y="114" fill="#0F172A" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="48" font-weight="800" letter-spacing="-1">agentlint</text>
+    <text x="0" y="150" fill="#334155" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="20" font-weight="500">Static security &amp; context-hygiene linter for AI coding agents</text>
+    <text x="0" y="180" fill="#475569" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14">AGENTS.md · SKILL.md · .mcp.json · .codex · .claude · .cursor · .env</text>
+
+    <!-- 3 Proof Chips -->
+    <g transform="translate(0, 212)">
+      <rect x="0" y="0" width="136" height="38" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
+      <text x="68" y="24" text-anchor="middle" fill="#92400E" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" font-weight="700">31 Rules</text>
+
+      <rect x="150" y="0" width="166" height="38" rx="8" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.5"/>
+      <text x="233" y="24" text-anchor="middle" fill="#0369A1" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" font-weight="700">0 Dependencies</text>
+
+      <rect x="330" y="0" width="150" height="38" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="1.5"/>
+      <text x="405" y="24" text-anchor="middle" fill="#065F46" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" font-weight="700">100% Offline</text>
+    </g>
+  </g>
+
+  <!-- SUBJECT 2: Before -> After Doctor Scorecard (Right) -->
+  <g transform="translate(684, 38)">
+    <!-- Card Container -->
+    <rect x="0" y="0" width="464" height="284" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+
+    <!-- Card Top Bar -->
+    <rect x="0" y="0" width="464" height="44" rx="14" fill="#F1F5F9"/>
+    <rect x="0" y="30" width="464" height="14" fill="#F1F5F9"/>
+    <line x1="0" y1="44" x2="464" y2="44" stroke="#CBD5E1" stroke-width="1"/>
+    <circle cx="22" cy="22" r="5" fill="#E11D48"/>
+    <circle cx="38" cy="22" r="5" fill="#D97706"/>
+    <circle cx="54" cy="22" r="5" fill="#059669"/>
+    <text x="74" y="27" fill="#334155" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="600">$ agentlint doctor . --fail-under 90</text>
+
+    <!-- Before vs After Header Badges -->
+    <g transform="translate(22, 62)">
+      <!-- Before Box -->
+      <rect x="0" y="0" width="188" height="72" rx="10" fill="#FFF1F2" stroke="#F43F5E" stroke-width="1.5"/>
+      <text x="14" y="22" fill="#9F1239" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="700">BEFORE (VULNERABLE)</text>
+      <text x="14" y="54" fill="#BE123C" font-family="system-ui,-apple-system,sans-serif" font-size="28" font-weight="800">27/100</text>
+      <rect x="122" y="32" width="52" height="26" rx="6" fill="#BE123C"/>
+      <text x="148" y="49" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,monospace" font-size="13" font-weight="700">F</text>
+
+      <!-- Arrow -->
+      <path d="M200 36 H220 M214 29 L221 36 L214 43" fill="none" stroke="#B45309" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+      <!-- After Box -->
+      <rect x="232" y="0" width="188" height="72" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+      <text x="246" y="22" fill="#065F46" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="700">AFTER (fix --all)</text>
+      <text x="246" y="54" fill="#047857" font-family="system-ui,-apple-system,sans-serif" font-size="28" font-weight="800">100/100</text>
+      <rect x="368" y="32" width="38" height="26" rx="6" fill="#047857"/>
+      <text x="387" y="49" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,monospace" font-size="13" font-weight="700">A</text>
+    </g>
+
+    <!-- 4 Pillar Bars -->
+    <g transform="translate(22, 154)" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12">
+      <!-- Bar 1 -->
+      <text x="0" y="12" fill="#1E293B">Security &amp; Secret Shield</text>
+      <text x="420" y="12" text-anchor="end" fill="#047857" font-weight="700">40 / 40</text>
+      <rect x="0" y="19" width="420" height="7" rx="3.5" fill="#E2E8F0"/>
+      <rect x="0" y="19" width="420" height="7" rx="3.5" fill="url(#emeraldGradL)"/>
+
+      <!-- Bar 2 -->
+      <text x="0" y="46" fill="#1E293B">Context Hygiene &amp; Anti-Rot</text>
+      <text x="420" y="46" text-anchor="end" fill="#047857" font-weight="700">25 / 25</text>
+      <rect x="0" y="53" width="420" height="7" rx="3.5" fill="#E2E8F0"/>
+      <rect x="0" y="53" width="420" height="7" rx="3.5" fill="url(#emeraldGradL)"/>
+
+      <!-- Bar 3 -->
+      <text x="0" y="80" fill="#1E293B">Agent &amp; Skill Config Integrity</text>
+      <text x="420" y="80" text-anchor="end" fill="#B45309" font-weight="700">20 / 20</text>
+      <rect x="0" y="87" width="420" height="7" rx="3.5" fill="#E2E8F0"/>
+      <rect x="0" y="87" width="420" height="7" rx="3.5" fill="url(#amberGradL)"/>
+
+      <!-- Bar 4 -->
+      <text x="0" y="114" fill="#1E293B">Git &amp; CI Safety Net</text>
+      <text x="420" y="114" text-anchor="end" fill="#0369A1" font-weight="700">15 / 15</text>
+      <rect x="0" y="121" width="420" height="7" rx="3.5" fill="#E2E8F0"/>
+      <rect x="0" y="121" width="420" height="7" rx="3.5" fill="#0284C7"/>
+    </g>
+  </g>
+</svg>

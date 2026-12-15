@@ -14,43 +14,76 @@
       } catch (e) {}
     })();
   </script>
-  <title>agentlint: DevSecOps Linter and 31-Rule Reference for AI Coding Agents</title>
+  <title>agentlint v0.4.0 | DevSecOps Linter and 31-Rule Reference for AI Coding Agents</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       color-scheme: dark;
-      --bg: #111210;
-      --surface: #181A17;
-      --elevated: #20231F;
-      --text: #EFECE6;
-      --muted: #B5B8AF;
-      --border: #2E322C;
-      --border-strong: #5E6359;
-      --accent: #F2B705;
-      --accent-ink: #111210;
-      --err: #F87171;
+      --bg: #0B0F14;
+      --bg-subtle: #0F151E;
+      --surface: #121821;
+      --surface-alt: #161E2B;
+      --elevated: #1A2433;
+      --header-bg: rgba(11, 15, 20, 0.88);
+      --text: #F1F5F9;
+      --text-soft: #CBD5E1;
+      --muted: #94A3B8;
+      --border: #273244;
+      --border-strong: #475569;
+      --accent: #F59E0B;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --accent-ink: #0B0F14;
+      --err: #FB7185;
+      --err-bg: rgba(244, 63, 94, 0.14);
+      --err-border: #9F1239;
       --warn: #FBBF24;
-      --info: #7DD3FC;
-      --ok: #6EE7B7;
-      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      --radius: 6px;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-border: #92400E;
+      --info: #38BDF8;
+      --info-bg: rgba(56, 189, 248, 0.14);
+      --info-border: #0369A1;
+      --ok: #34D399;
+      --ok-bg: rgba(16, 185, 129, 0.14);
+      --ok-border: #047857;
+      --display: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --shadow-card: 0 18px 42px -18px rgba(0, 0, 0, 0.55);
     }
 
     :root:has(> head > meta[name="color-scheme"][content="light"]) {
       color-scheme: light;
-      --bg: #F5F4EF;
+      --bg: #F8FAFC;
+      --bg-subtle: #F1F5F9;
       --surface: #FFFFFF;
-      --elevated: #EAE8E0;
-      --text: #161714;
-      --muted: #4E5249;
-      --border: #D8D6CC;
-      --border-strong: #75786F;
-      --accent: #8A5A00;
+      --surface-alt: #F8FAFC;
+      --elevated: #EEF2F6;
+      --header-bg: rgba(248, 250, 252, 0.9);
+      --text: #0F172A;
+      --text-soft: #334155;
+      --muted: #475569;
+      --border: #CBD5E1;
+      --border-strong: #64748B;
+      --accent: #B45309;
+      --accent-soft: #FEF3C7;
       --accent-ink: #FFFFFF;
-      --err: #B91C1C;
+      --err: #BE123C;
+      --err-bg: #FFF1F2;
+      --err-border: #FDA4AF;
       --warn: #92400E;
+      --warn-bg: #FFFBEB;
+      --warn-border: #FCD34D;
       --info: #0369A1;
+      --info-bg: #F0F9FF;
+      --info-border: #7DD3FC;
       --ok: #047857;
+      --ok-bg: #ECFDF5;
+      --ok-border: #6EE7B7;
+      --shadow-card: 0 16px 36px -18px rgba(15, 23, 42, 0.16);
     }
 
     *, *::before, *::after {
@@ -79,7 +112,6 @@
       overflow-x: clip;
     }
 
-    /* Base interactive affordances (R-32, R-39) */
     a[href], button, summary, label[for], select, [role="tab"] {
       cursor: pointer;
     }
@@ -100,52 +132,53 @@
       text-underline-offset: 3px;
     }
 
-    a:hover {
-      text-decoration-thickness: 2px;
-    }
-
-    code, pre, kbd {
+    code, pre {
       font-family: var(--mono);
     }
 
     code {
-      font-size: 0.9em;
+      font-size: 0.875em;
       background: var(--elevated);
-      padding: 0.12em 0.36em;
-      border-radius: 3px;
-    }
-
-    .skip-link {
-      position: absolute;
-      inset-inline-start: -9999px;
-      inset-block-start: 0.75rem;
-      background: var(--accent);
-      color: var(--accent-ink);
-      padding: 0.65rem 1rem;
-      font-weight: 700;
-      z-index: 100;
-      border-radius: var(--radius);
-      text-decoration: none;
-    }
-
-    .skip-link:focus {
-      inset-inline-start: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 0.1em 0.4em;
+      word-break: break-word;
     }
 
     .container {
       width: 100%;
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 0 24px;
     }
 
-    /* Header & Navigation */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      z-index: 200;
+      background: var(--accent);
+      color: var(--accent-ink);
+      padding: 10px 16px;
+      font-weight: 700;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+    }
+
+    .skip-link:focus {
+      left: 12px;
+      top: 12px;
+    }
+
+    /* Sticky Header (single frosted accent surface) */
     .site-header {
-      border-bottom: 1px solid var(--border);
-      background: var(--bg);
       position: sticky;
       top: 0;
-      z-index: 40;
+      z-index: 100;
+      background: var(--header-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
     }
 
     .header-inner {
@@ -153,120 +186,165 @@
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      min-height: 64px;
+      min-height: 66px;
     }
 
-    .wordmark {
-      font-family: var(--mono);
-      font-weight: 800;
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-family: var(--display);
+      font-weight: 700;
       font-size: 1.15rem;
       letter-spacing: -0.02em;
-      color: var(--text);
-      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
       display: inline-flex;
-      align-items: baseline;
-      gap: 8px;
-      min-height: 44px;
       align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      flex-shrink: 0;
     }
 
     .wordmark-ver {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: 2px 9px;
+      margin-left: 2px;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     .primary-nav {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
     }
 
     .primary-nav a {
-      color: var(--muted);
+      color: var(--text-soft);
       text-decoration: none;
-      padding: 10px 12px;
-      min-height: 44px;
-      display: inline-flex;
-      align-items: center;
-      font-size: 0.94rem;
+      font-size: 0.9rem;
       font-weight: 500;
-      border-radius: var(--radius);
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+      transition: background 140ms ease, color 140ms ease;
     }
 
     .primary-nav a:hover {
+      background: var(--elevated);
       color: var(--text);
-      background: var(--surface);
     }
 
     .btn-control {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      padding: 8px 14px;
-      min-height: 44px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      font-family: var(--sans);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      font-family: var(--sans);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
       text-decoration: none;
+      white-space: nowrap;
+      transition: border-color 140ms ease, background 140ms ease;
     }
 
     .btn-control:hover {
       background: var(--elevated);
+      border-color: var(--text);
     }
 
     .btn-primary {
-      background: var(--accent);
-      color: var(--accent-ink);
-      border: 1px solid var(--accent);
-      border-radius: var(--radius);
-      padding: 10px 18px;
-      min-height: 44px;
-      font-size: 0.95rem;
-      font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 20px;
+      font-family: var(--sans);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent-ink);
+      background: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
       text-decoration: none;
+      white-space: nowrap;
+      transition: opacity 140ms ease, transform 140ms ease;
     }
 
     .btn-primary:hover {
-      filter: brightness(0.95);
-      text-decoration: none;
+      opacity: 0.92;
+      transform: translateY(-1px);
     }
 
     .menu-toggle {
       display: none;
     }
 
-    @media (max-width: 820px) {
-      .menu-toggle {
-        display: inline-flex;
+    @media (max-width: 900px) {
+      .container {
+        padding: 0 16px;
+      }
+
+      .header-inner {
+        gap: 8px;
+      }
+
+      .brand-link {
+        min-width: 0;
+        font-size: 1.05rem;
+        gap: 8px;
+      }
+
+      .header-actions {
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .header-actions .btn-control {
+        padding: 0 10px;
+        font-size: 0.8rem;
+        min-height: 38px;
       }
 
       .primary-nav {
         display: none;
         position: absolute;
-        top: 64px;
+        top: 66px;
         left: 0;
         right: 0;
         background: var(--surface);
         border-bottom: 1px solid var(--border);
+        padding: 14px 16px 18px;
         flex-direction: column;
         align-items: stretch;
-        padding: 12px 24px 16px;
-        gap: 4px;
+        gap: 6px;
+        box-shadow: var(--shadow-card);
       }
 
       .primary-nav.is-open {
@@ -274,550 +352,865 @@
       }
 
       .primary-nav a {
-        justify-content: flex-start;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
       }
     }
 
-    /* Hero: Asymmetric 2-column split */
-    .hero {
-      padding: 48px 0 56px;
+    @media (max-width: 400px) {
+      .wordmark-ver {
+        display: none;
+      }
+    }
+
+    /* Sections */
+    section {
+      padding: 64px 0;
       border-bottom: 1px solid var(--border);
+    }
+
+    section:last-of-type {
+      border-bottom: 0;
+    }
+
+    .section-kicker {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--display);
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+      margin: 0;
+    }
+
+    h2 {
+      font-size: clamp(1.55rem, 2.8vw, 2.05rem);
+      margin-bottom: 12px;
+    }
+
+    .section-intro {
+      color: var(--text-soft);
+      max-width: 68ch;
+      margin: 0 0 28px;
+      font-size: 1.02rem;
+    }
+
+    /* Hero Workbench */
+    .hero {
+      padding: 52px 0 60px;
+      background: linear-gradient(180deg, var(--bg-subtle) 0%, var(--bg) 100%);
     }
 
     .hero-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
-      gap: 40px;
-      align-items: start;
-    }
-
-    .hero-grid > * {
-      min-width: 0;
+      grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+      gap: 36px;
+      align-items: center;
     }
 
     @media (max-width: 960px) {
       .hero-grid {
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: 1fr;
         gap: 28px;
       }
     }
 
-    .hero h1 {
-      margin: 0 0 16px;
-      font-size: clamp(1.9rem, 3.6vw, 2.75rem);
-      line-height: 1.15;
-      letter-spacing: -0.025em;
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ok);
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .hero-badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+
+    h1 {
+      font-size: clamp(2.05rem, 4.1vw, 3.05rem);
+      line-height: 1.1;
+      margin-bottom: 16px;
     }
 
     .hero-lead {
-      margin: 0 0 24px;
+      color: var(--text-soft);
+      font-size: 1.05rem;
+      margin: 0 0 22px;
+      max-width: 58ch;
+    }
+
+    /* Install Widget */
+    .install-box {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      margin-bottom: 20px;
+    }
+
+    .install-modes {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .install-label {
+      font-family: var(--mono);
+      font-size: 0.72rem;
       color: var(--muted);
-      font-size: 1.06rem;
-      max-width: 60ch;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .mode-btn {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: transparent;
+      border: 0;
+      border-radius: 4px;
+      padding: 4px 9px;
+      min-height: 28px;
+    }
+
+    .mode-btn[aria-pressed="true"] {
+      background: var(--elevated);
+      color: var(--text);
     }
 
     .install-strip {
       display: flex;
-      align-items: stretch;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      margin-bottom: 18px;
-      max-width: 100%;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px 6px 12px;
     }
 
     .install-cmd {
-      flex: 1;
+      flex: 1 1 auto;
       min-width: 0;
-      padding: 11px 14px;
-      font-family: var(--mono);
-      font-size: 0.88rem;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      font-size: 0.87rem;
       color: var(--text);
       overflow-x: auto;
       white-space: nowrap;
-      display: flex;
-      align-items: center;
     }
 
     .copy-btn {
-      border: 0;
-      border-inline-start: 1px solid var(--border-strong);
-      background: var(--elevated);
-      color: var(--text);
-      font-family: var(--sans);
-      font-size: 0.88rem;
+      flex-shrink: 0;
+      min-height: 36px;
+      padding: 0 12px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
       font-weight: 600;
-      padding: 0 16px;
-      min-height: 44px;
-      min-width: 76px;
-      border-radius: 0 var(--radius) var(--radius) 0;
+      color: var(--text);
+      background: var(--elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
     }
 
     .copy-btn:hover {
-      background: var(--border);
+      border-color: var(--accent);
     }
 
     .hero-cta-row {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
-      align-items: center;
+      margin-bottom: 24px;
     }
 
-    .meta-facts {
-      margin: 22px 0 0;
-      padding: 16px 0 0;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px 28px;
-      font-size: 0.9rem;
+    .proof-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .proof-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .proof-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .proof-val {
+      display: block;
+      font-family: var(--display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .proof-label {
+      display: block;
+      font-size: 0.78rem;
       color: var(--muted);
     }
 
-    .meta-facts strong {
-      color: var(--text);
-    }
-
-    /* Audit Ledger (plain real CLI evidence, zero fake OS dots) */
-    .ledger {
+    /* Interactive Doctor Card */
+    .doctor-card {
       background: var(--surface);
       border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+
+    .doctor-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .hero-grid > * {
+      min-width: 0;
+    }
+
+    .doctor-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      max-width: 100%;
+      flex: 1 1 200px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot-r { background: #F43F5E; }
+    .dot-y { background: #F59E0B; }
+    .dot-g { background: #10B981; }
+
+    .doctor-cmd {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--text-soft);
+      margin-left: 6px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sim-switch {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .sim-btn {
+      font-family: var(--mono);
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--muted);
+      min-height: 30px;
+    }
+
+    .sim-btn[aria-pressed="true"].is-before {
+      background: var(--err-bg);
+      color: var(--err);
+      border: 1px solid var(--err-border);
+    }
+
+    .sim-btn[aria-pressed="true"].is-after {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border: 1px solid var(--ok-border);
+    }
+
+    .doctor-body {
+      padding: 18px;
+    }
+
+    .score-hero {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .gauge-wrap {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      flex-shrink: 0;
+    }
+
+    .gauge-svg {
+      transform: rotate(-90deg);
+      width: 78px;
+      height: 78px;
+    }
+
+    .gauge-track {
+      fill: none;
+      stroke: var(--elevated);
+      stroke-width: 7;
+    }
+
+    .gauge-fill {
+      fill: none;
+      stroke-width: 7;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 400ms ease, stroke 250ms ease;
+    }
+
+    .gauge-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--display);
+      line-height: 1;
+    }
+
+    .gauge-num {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .gauge-sub {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .score-meta-title {
+      font-family: var(--display);
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .grade-pill {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+
+    .grade-f {
+      background: var(--err-bg);
+      color: var(--err);
+      border: 1px solid var(--err-border);
+    }
+
+    .grade-a {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border: 1px solid var(--ok-border);
+    }
+
+    .score-meta-desc {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--text-soft);
+    }
+
+    .pillar-list {
+      display: grid;
+      gap: 11px;
+      margin-bottom: 16px;
+    }
+
+    .pillar-row-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      margin-bottom: 5px;
+    }
+
+    .pillar-bar-track {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--elevated);
       overflow: hidden;
     }
 
-    .ledger-head {
-      background: var(--elevated);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px 12px;
-      font-family: var(--mono);
-      font-size: 0.84rem;
+    .pillar-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 380ms ease, background-color 250ms ease;
     }
 
-    .ledger-cmd {
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    .ledger-grade {
-      color: var(--err);
-      font-weight: 700;
-    }
-
-    .ledger-body {
-      padding: 16px;
-      font-family: var(--mono);
-      font-size: 0.83rem;
-      line-height: 1.55;
-      overflow-x: auto;
-    }
-
-    .ledger-pillars {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 6px 12px;
-      margin-bottom: 14px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .pillar-val {
-      font-weight: 700;
-      text-align: right;
-    }
-
-    .ledger-findings {
-      margin: 0;
-      padding: 0;
+    .findings-feed {
       list-style: none;
+      margin: 0;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--mono);
+      font-size: 0.78rem;
       display: grid;
       gap: 6px;
     }
 
-    .sev-err { color: var(--err); font-weight: 700; }
-    .sev-warn { color: var(--warn); font-weight: 700; }
-    .sev-info { color: var(--info); font-weight: 700; }
-    .sev-ok { color: var(--ok); font-weight: 700; }
-
-    /* Shared section spacing */
-    section {
-      padding: 56px 0;
-      border-bottom: 1px solid var(--border);
+    .findings-feed li {
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+      word-break: break-word;
     }
 
-    section h2 {
-      margin: 0 0 10px;
-      font-size: clamp(1.4rem, 2.5vw, 1.85rem);
-      letter-spacing: -0.02em;
+    .tag-err { color: var(--err); font-weight: 700; flex-shrink: 0; }
+    .tag-warn { color: var(--warn); font-weight: 700; flex-shrink: 0; }
+    .tag-ok { color: var(--ok); font-weight: 700; flex-shrink: 0; }
+
+    /* Architecture Strip */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
     }
 
-    .section-intro {
-      margin: 0 0 28px;
-      color: var(--muted);
-      max-width: 70ch;
+    @media (max-width: 820px) {
+      .arch-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
-    /* Section 1: 4-Stage Workflow Timeline (vertical ledger, not 3-card row) */
+    .arch-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .arch-card.is-core {
+      border-color: var(--accent);
+      background: var(--surface-alt);
+    }
+
+    .arch-step {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+    }
+
+    .arch-card h3 {
+      font-size: 1.15rem;
+    }
+
+    .arch-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-soft);
+    }
+
+    .arch-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    .arch-chip {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      padding: 3px 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--text-soft);
+    }
+
+    /* Workflow Grid */
     .workflow-list {
       list-style: none;
       margin: 0;
       padding: 0;
-      border-top: 1px solid var(--border);
-    }
-
-    .workflow-item {
       display: grid;
-      grid-template-columns: minmax(190px, 0.34fr) minmax(0, 1fr);
-      gap: 16px 32px;
-      padding: 24px 0;
-      border-bottom: 1px solid var(--border);
-      align-items: start;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
     }
 
-    @media (max-width: 720px) {
-      .workflow-item {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 10px;
+    @media (max-width: 820px) {
+      .workflow-list {
+        grid-template-columns: 1fr;
       }
+    }
+
+    .workflow-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
     .stage-label {
       font-family: var(--mono);
-      font-size: 0.85rem;
-      color: var(--accent);
+      font-size: 0.75rem;
       font-weight: 700;
-      margin-bottom: 4px;
+      color: var(--accent);
+      letter-spacing: 0.05em;
     }
 
-    .stage-when {
-      font-size: 1.05rem;
-      font-weight: 700;
+    .workflow-card h3 {
+      font-size: 1.12rem;
+    }
+
+    .workflow-problem {
       margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-soft);
+    }
+
+    .workflow-fix {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
       color: var(--text);
     }
 
-    .stage-detail p {
-      margin: 0 0 10px;
-      color: var(--muted);
-    }
-
-    .stage-compare {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 12px;
-      margin-top: 10px;
-    }
-
-    @media (max-width: 640px) {
-      .stage-compare {
-        grid-template-columns: minmax(0, 1fr);
-      }
-    }
-
-    .stage-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px 14px;
-      font-size: 0.9rem;
-    }
-
-    .stage-box-title {
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin-bottom: 4px;
-    }
-
-    /* Section 2: Interactive 31-Rule Catalog */
+    /* 31-Rule Explorer */
     .rules-toolbar {
-      display: grid;
-      gap: 14px;
-      margin-bottom: 18px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 18px;
+      margin-bottom: 18px;
+      display: grid;
+      gap: 14px;
     }
 
     .search-row {
       display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
+      gap: 14px;
       align-items: flex-end;
-      justify-content: space-between;
+      flex-wrap: wrap;
     }
 
     .search-field {
-      flex: 1 1 300px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      flex: 1 1 280px;
     }
 
     .search-field label {
-      font-size: 0.88rem;
+      display: block;
+      font-size: 0.84rem;
       font-weight: 600;
-      color: var(--text);
+      margin-bottom: 6px;
+      color: var(--text-soft);
     }
 
     .search-field input {
       width: 100%;
       min-height: 44px;
-      padding: 10px 14px;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
+      padding: 0 14px;
       font-family: var(--sans);
-      font-size: 0.96rem;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
     }
 
     .rule-count {
       font-family: var(--mono);
-      font-size: 0.88rem;
-      color: var(--muted);
-      padding: 10px 0;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      padding: 10px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
     }
 
     .filter-group {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
       align-items: center;
     }
 
     .filter-label {
-      font-size: 0.82rem;
+      font-family: var(--mono);
+      font-size: 0.74rem;
       font-weight: 700;
+      text-transform: uppercase;
       color: var(--muted);
-      min-width: 74px;
+      margin-right: 4px;
     }
 
     .chip-btn {
-      background: var(--bg);
-      color: var(--muted);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      padding: 8px 12px;
-      min-height: 44px;
+      min-height: 36px;
+      padding: 0 12px;
       font-family: var(--sans);
-      font-size: 0.86rem;
-      font-weight: 600;
+      font-size: 0.83rem;
+      font-weight: 500;
+      color: var(--text-soft);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
     }
 
     .chip-btn:hover {
+      border-color: var(--border-strong);
       color: var(--text);
-      background: var(--elevated);
     }
 
     .chip-btn[aria-pressed="true"] {
       background: var(--accent);
       color: var(--accent-ink);
       border-color: var(--accent);
+      font-weight: 700;
     }
 
-    /* Responsive Table (modern-web-guidance pattern) */
-    .table-wrapper {
-      overflow: auto;
-      max-inline-size: 100%;
-      max-block-size: min(680px, 78vh);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
+    .rules-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .rule-item {
       background: var(--surface);
-      container-type: inline-size;
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: 210px 96px 110px minmax(0, 1fr);
+      gap: 12px 16px;
+      align-items: start;
     }
 
-    table {
-      width: 100%;
-      border-collapse: separate;
-      border-spacing: 0;
-      text-align: left;
-      font-size: 0.93rem;
+    .rule-item.is-err { border-left-color: var(--err); }
+    .rule-item.is-warn { border-left-color: var(--warn); }
+    .rule-item.is-info { border-left-color: var(--info); }
+
+    @media (max-width: 820px) {
+      .rule-item {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
     }
 
-    thead {
-      position: sticky;
-      inset-block-start: 0;
-      z-index: 2;
-      background: var(--elevated);
-    }
-
-    thead th {
-      padding: 12px 14px;
-      font-size: 0.82rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      border-bottom: 1px solid var(--border-strong);
-    }
-
-    tbody th, tbody td {
-      padding: 14px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
-
-    tbody tr:last-child th, tbody tr:last-child td {
-      border-bottom: 0;
-    }
-
-    tbody th {
+    .rule-id-cell {
       font-family: var(--mono);
       font-weight: 700;
-      white-space: nowrap;
-      color: var(--text);
-      background: var(--surface);
+      font-size: 0.92rem;
     }
 
     .rule-name {
       display: block;
-      font-family: var(--mono);
       font-size: 0.78rem;
-      font-weight: 500;
+      font-weight: 400;
       color: var(--muted);
       margin-top: 2px;
+      word-break: break-word;
     }
 
     .sev-tag {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       font-family: var(--mono);
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 700;
       text-transform: uppercase;
-      padding: 2px 7px;
-      border: 1px solid currentColor;
-      border-radius: 4px;
+      padding: 3px 9px;
+      border-radius: 5px;
+      width: fit-content;
+    }
+
+    .sev-tag.sev-err { background: var(--err-bg); color: var(--err); border: 1px solid var(--err-border); }
+    .sev-tag.sev-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-border); }
+    .sev-tag.sev-info { background: var(--info-bg); color: var(--info); border: 1px solid var(--info-border); }
+
+    .cat-tag {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: lowercase;
     }
 
     .rule-summary {
-      font-weight: 600;
-      color: var(--text);
-      margin: 0 0 6px;
+      margin: 0;
+      font-weight: 500;
+    }
+
+    .rule-details {
+      margin-top: 8px;
     }
 
     .rule-details summary {
-      display: inline-block;
-      font-size: 0.85rem;
-      font-weight: 600;
       color: var(--accent);
-      padding: 6px 0;
+      font-size: 0.86rem;
+      font-weight: 600;
+      list-style-position: inside;
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
     }
 
     .rule-details-body {
       margin-top: 8px;
-      padding: 10px 12px;
-      background: var(--elevated);
-      border-radius: var(--radius);
-      font-size: 0.88rem;
-      color: var(--muted);
+      padding: 12px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      color: var(--text-soft);
     }
 
     .rule-details-body p {
-      margin: 0 0 6px;
+      margin: 0 0 8px;
     }
 
     .rule-details-body p:last-child {
       margin-bottom: 0;
     }
 
-    @container (width < 720px) {
-      .table-wrapper {
-        max-block-size: none;
-        border: 0;
-        background: transparent;
-      }
-
-      .rules-table,
-      .rules-table thead,
-      .rules-table tbody,
-      .rules-table tr,
-      .rules-table th,
-      .rules-table td {
-        display: block;
-      }
-
-      .rules-table thead {
-        display: none;
-      }
-
-      .rules-table tbody tr {
-        background: var(--surface);
-        border: 1px solid var(--border-strong);
-        border-radius: var(--radius);
-        margin-bottom: 12px;
-      }
-
-      .rules-table tbody th {
-        background: var(--elevated);
-        border-bottom: 1px solid var(--border);
-        border-radius: var(--radius) var(--radius) 0 0;
-      }
-
-      .rules-table tbody td {
-        border-bottom: 1px solid var(--border);
-      }
-
-      .rules-table tbody td::before {
-        display: block;
-        font-family: var(--mono);
-        font-size: 0.75rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        color: var(--muted);
-        margin-bottom: 4px;
-      }
-
-      .rules-table tbody td:nth-child(2)::before { content: "Severity"; }
-      .rules-table tbody td:nth-child(3)::before { content: "Category"; }
-      .rules-table tbody td:nth-child(4)::before { content: "Check & Remediation"; }
-    }
-
     .empty-state {
       background: var(--surface);
-      border: 1px solid var(--border-strong);
+      border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 28px 20px;
+      padding: 28px;
       text-align: center;
-      margin-top: 12px;
     }
 
-    .empty-state p {
-      margin: 0 0 14px;
+    /* Comparison Matrix */
+    .compare-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.92rem;
+    }
+
+    .compare-table th, .compare-table td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .compare-table thead th {
+      background: var(--surface-alt);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
       color: var(--muted);
     }
 
-    /* Section 3: Comparison Table + Plain Answers */
-    .compare-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      background: var(--surface);
-      margin-bottom: 24px;
+    .compare-table tbody tr:last-child th,
+    .compare-table tbody tr:last-child td {
+      border-bottom: 0;
     }
 
-    .compare-table th:first-child,
-    .compare-table td:first-child {
-      min-width: 190px;
+    .badge-no {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .badge-yes {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ok);
     }
 
     .answer-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
+      margin-top: 20px;
     }
 
-    @media (max-width: 720px) {
+    @media (max-width: 760px) {
       .answer-grid {
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: 1fr;
       }
     }
 
@@ -825,65 +1218,57 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px;
+      padding: 20px;
     }
 
     .answer-box h3 {
-      margin: 0 0 8px;
-      font-size: 1.02rem;
+      font-size: 1.05rem;
+      margin-bottom: 8px;
     }
 
     .answer-box p {
       margin: 0;
-      color: var(--muted);
+      color: var(--text-soft);
       font-size: 0.94rem;
     }
 
-    /* Section 4: Accessible ARIA Tabs (modern-web-guidance pattern) */
+    /* Integrations Tabs */
+    .tabs {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
     .tablist {
       display: flex;
-      overflow-x: auto;
-      border-bottom: 1px solid var(--border-strong);
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+      padding: 6px;
       gap: 4px;
     }
 
     [role="tab"] {
-      position: relative;
-      flex: none;
-      background: transparent;
-      border: 0;
-      color: var(--muted);
-      padding: 12px 16px;
-      min-height: 44px;
+      min-height: 40px;
+      padding: 0 14px;
       font-family: var(--sans);
-      font-size: 0.94rem;
+      font-size: 0.88rem;
       font-weight: 600;
-    }
-
-    [role="tab"]:hover {
-      color: var(--text);
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
     }
 
     [role="tab"][aria-selected="true"] {
-      color: var(--accent);
-    }
-
-    [role="tab"][aria-selected="true"]::after {
-      content: "";
-      position: absolute;
-      inset: auto 0 0;
-      border-block-end: 3px solid var(--accent);
-    }
-
-    .tab-panels {
-      margin-top: 16px;
+      color: var(--text);
+      background: var(--surface);
+      border-color: var(--border-strong);
     }
 
     .panel-body {
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      padding: 18px;
+      padding: 20px;
     }
 
     .panel-head {
@@ -891,31 +1276,24 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      flex-wrap: wrap;
       margin-bottom: 12px;
+      flex-wrap: wrap;
     }
 
     .panel-head h3 {
-      margin: 0;
-      font-size: 1rem;
+      font-size: 1.02rem;
     }
 
-    .panel-body pre {
+    .code-block {
       margin: 0;
-      padding: 14px;
+      padding: 16px;
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: var(--radius-sm);
       overflow-x: auto;
-      font-size: 0.87rem;
-      line-height: 1.5;
+      font-size: 0.86rem;
+      line-height: 1.55;
       color: var(--text);
-    }
-
-    .panel-note {
-      margin: 12px 0 0;
-      font-size: 0.9rem;
-      color: var(--muted);
     }
 
     /* Footer */
@@ -965,9 +1343,20 @@
 
   <header class="site-header">
     <div class="container header-inner">
-      <a class="wordmark" href="#main">agentlint <span class="wordmark-ver">v0.3.0</span></a>
+      <a class="brand-link" href="#main">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3L19 6.2V11.8C19 16.4 16 19.6 12 21C8 19.6 5 16.4 5 11.8V6.2L12 3Z" stroke="#F59E0B" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M8.8 12.2L11 14.4L15.4 9.8" stroke="#10B981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>agentlint</span>
+        <span class="wordmark-ver">v0.4.0</span>
+      </a>
+
       <div class="header-actions">
         <nav id="primary-nav" class="primary-nav" aria-label="Primary">
+          <a href="#architecture">Architecture</a>
           <a href="#workflow">Workflow</a>
           <a href="#rules">31 Rules</a>
           <a href="#vs-filters">vs. AI Filters</a>
@@ -984,134 +1373,250 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <h1>Static security and context hygiene for AI coding agents</h1>
+          <div class="hero-badge">
+            <span class="hero-badge-dot" aria-hidden="true"></span>
+            <span>Open-Source DevSecOps CLI &amp; MCP Server · MIT License</span>
+          </div>
+
+          <h1>Stop poisoned instructions and leaked <code>.env</code> secrets before your AI agent loads them</h1>
+
           <p class="hero-lead">
-            <code>agentlint</code> audits <code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>SKILL.md</code>, Cursor <code>.mdc</code> rules, <code>.codex/config.toml</code>, <code>.claude/settings.json</code>, <code>mcp.json</code>, and <code>.env</code> ignore shields locally before secrets leak or poisoned instructions reach your coding agent.
+            <code>agentlint</code> audits <code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>SKILL.md</code>, Cursor <code>.mdc</code> rules, <code>.codex/config.toml</code>, <code>.claude/settings.json</code>, <code>mcp.json</code>, and ignore shields locally in ~0.2 seconds.
           </p>
 
-          <div class="install-strip">
-            <code class="install-cmd" id="install-cmd">pip install git+https://github.com/srawong1960-cloud/agentlint.git</code>
-            <button type="button" class="copy-btn" data-copy-target="install-cmd">Copy</button>
+          <div class="install-box">
+            <div class="install-modes">
+              <span class="install-label">Quick Install (Python 3.11+)</span>
+              <div class="mode-switch" role="group" aria-label="Install source">
+                <button type="button" class="mode-btn" id="install-pypi" aria-pressed="true">PyPI</button>
+                <button type="button" class="mode-btn" id="install-git" aria-pressed="false">GitHub</button>
+              </div>
+            </div>
+            <div class="install-strip">
+              <code class="install-cmd" id="install-cmd">pip install agentlint-cli</code>
+              <button type="button" class="copy-btn" data-copy-target="install-cmd">Copy</button>
+            </div>
+            <span id="copy-status" class="sr-only" aria-live="polite"></span>
           </div>
-          <span id="copy-status" class="sr-only" aria-live="polite"></span>
 
           <div class="hero-cta-row">
             <a class="btn-primary" href="#rules">Browse all 31 rules</a>
-            <a class="btn-control" href="https://github.com/srawong1960-cloud/agentlint">Read source on GitHub</a>
+            <a class="btn-control" href="https://github.com/srawong1960-cloud/agentlint">View source on GitHub</a>
           </div>
 
-          <div class="meta-facts">
-            <span><strong>31</strong> deterministic rules</span>
-            <span><strong>0</strong> external dependencies</span>
-            <span><strong>100%</strong> offline (no telemetry)</span>
-            <span><strong>5</strong> native MCP tools</span>
+          <div class="proof-grid">
+            <div class="proof-tile">
+              <span class="proof-val">31</span>
+              <span class="proof-label">Deterministic rules</span>
+            </div>
+            <div class="proof-tile">
+              <span class="proof-val">0</span>
+              <span class="proof-label">Runtime dependencies</span>
+            </div>
+            <div class="proof-tile">
+              <span class="proof-val">100%</span>
+              <span class="proof-label">Offline static check</span>
+            </div>
+            <div class="proof-tile">
+              <span class="proof-val">5</span>
+              <span class="proof-label">Native MCP tools</span>
+            </div>
           </div>
         </div>
 
-        <aside class="ledger" aria-label="Sample audit output from examples/vulnerable_repo">
-          <div class="ledger-head">
-            <span class="ledger-cmd">$ agentlint doctor examples/vulnerable_repo</span>
-            <span class="ledger-grade">27/100 (Grade F)</span>
-          </div>
-          <div class="ledger-body">
-            <div class="ledger-pillars">
-              <span>Security &amp; Secret Shield</span>
-              <span class="pillar-val sev-err">0 / 40</span>
-              <span>Context Hygiene &amp; Anti-Rot</span>
-              <span class="pillar-val sev-warn">17 / 25</span>
-              <span>Agent &amp; Skill Config Integrity</span>
-              <span class="pillar-val sev-err">0 / 20</span>
-              <span>Git &amp; CI Safety Net</span>
-              <span class="pillar-val sev-warn">10 / 15</span>
+        <aside class="doctor-card" aria-label="Interactive Before and After Vibe Readiness Doctor simulation">
+          <div class="doctor-topbar">
+            <div class="doctor-dots" aria-hidden="true">
+              <span class="dot dot-r"></span>
+              <span class="dot dot-y"></span>
+              <span class="dot dot-g"></span>
+              <span class="doctor-cmd" id="sim-cmd">$ agentlint doctor examples/vulnerable_repo</span>
             </div>
-            <ul class="ledger-findings">
-              <li><span class="sev-err">ERROR PRM003</span> .claude/settings.json: <code>bypassPermissions</code> + <code>Bash(*)</code></li>
-              <li><span class="sev-err">ERROR PRM001</span> .codex/config.toml: <code>sandbox_mode = "danger-full-access"</code></li>
-              <li><span class="sev-err">ERROR PRM002</span> .codex/config.toml: <code>approval_policy = "never"</code></li>
-              <li><span class="sev-err">ERROR MCP002</span> .mcp.json: plaintext credential in <code>env.SERVICE_API_KEY</code></li>
-              <li><span class="sev-err">ERROR SEC001</span> AGENTS.md:6:33: hidden <code>U+200B</code> zero-width space</li>
-              <li><span class="sev-warn">WARN  MCP003</span> .mcp.json: unpinned <code>npx -y</code> remote server</li>
+            <div class="sim-switch" role="group" aria-label="Toggle audit view">
+              <button type="button" class="sim-btn is-before" id="sim-before" aria-pressed="true">Before</button>
+              <button type="button" class="sim-btn is-after" id="sim-after" aria-pressed="false">After fix --all</button>
+            </div>
+          </div>
+
+          <div class="doctor-body">
+            <div class="score-hero">
+              <div class="gauge-wrap" aria-hidden="true">
+                <svg class="gauge-svg" viewBox="0 0 80 80">
+                  <circle class="gauge-track" cx="40" cy="40" r="33"></circle>
+                  <circle class="gauge-fill" id="sim-ring" cx="40" cy="40" r="33" stroke="#FB7185" stroke-dasharray="207.35" stroke-dashoffset="151.36"></circle>
+                </svg>
+                <div class="gauge-text">
+                  <span class="gauge-num" id="sim-score" style="color: var(--err);">27</span>
+                  <span class="gauge-sub">/ 100</span>
+                </div>
+              </div>
+              <div>
+                <div class="score-meta-title">
+                  <span>Vibe Readiness Doctor</span>
+                  <span class="grade-pill grade-f" id="sim-grade">Grade F</span>
+                </div>
+                <p class="score-meta-desc" id="sim-summary">
+                  Scanned 6 file(s) in <code>examples/vulnerable_repo</code>: 9 errors, 9 warnings.
+                </p>
+              </div>
+            </div>
+
+            <div class="pillar-list" id="sim-pillars">
+              <div>
+                <div class="pillar-row-head">
+                  <span>Security &amp; Secret Shield</span>
+                  <span id="p1-val" style="color: var(--err);">0 / 40</span>
+                </div>
+                <div class="pillar-bar-track">
+                  <div class="pillar-bar-fill" id="p1-bar" style="width: 4%; background: var(--err);"></div>
+                </div>
+              </div>
+              <div>
+                <div class="pillar-row-head">
+                  <span>Context Hygiene &amp; Anti-Rot</span>
+                  <span id="p2-val" style="color: var(--warn);">17 / 25</span>
+                </div>
+                <div class="pillar-bar-track">
+                  <div class="pillar-bar-fill" id="p2-bar" style="width: 68%; background: var(--warn);"></div>
+                </div>
+              </div>
+              <div>
+                <div class="pillar-row-head">
+                  <span>Agent &amp; Skill Config Integrity</span>
+                  <span id="p3-val" style="color: var(--err);">0 / 20</span>
+                </div>
+                <div class="pillar-bar-track">
+                  <div class="pillar-bar-fill" id="p3-bar" style="width: 4%; background: var(--err);"></div>
+                </div>
+              </div>
+              <div>
+                <div class="pillar-row-head">
+                  <span>Git &amp; CI Safety Net</span>
+                  <span id="p4-val" style="color: var(--warn);">10 / 15</span>
+                </div>
+                <div class="pillar-bar-track">
+                  <div class="pillar-bar-fill" id="p4-bar" style="width: 67%; background: var(--warn);"></div>
+                </div>
+              </div>
+            </div>
+
+            <ul class="findings-feed" id="sim-feed" aria-live="polite">
+              <li><span class="tag-err">ERROR PRM003</span><span>.claude/settings.json: <code>bypassPermissions</code> + <code>Bash(*)</code></span></li>
+              <li><span class="tag-err">ERROR PRM001</span><span>.codex/config.toml: <code>sandbox_mode = "danger-full-access"</code></span></li>
+              <li><span class="tag-err">ERROR PRM002</span><span>.codex/config.toml: <code>approval_policy = "never"</code></span></li>
+              <li><span class="tag-err">ERROR MCP002</span><span>.mcp.json: plaintext key in <code>env.SERVICE_API_KEY</code></span></li>
+              <li><span class="tag-err">ERROR SEC001</span><span>AGENTS.md:6:33: hidden <code>U+200B</code> zero-width space</span></li>
+              <li><span class="tag-warn">WARN  MCP003</span><span>.mcp.json: unpinned <code>npx -y</code> remote package</span></li>
             </ul>
           </div>
         </aside>
       </div>
     </section>
 
+    <section id="architecture">
+      <div class="container">
+        <span class="section-kicker">Architecture</span>
+        <h2>Built like ESLint or Ruff, strictly for AI workspace files</h2>
+        <p class="section-intro">
+          Prompt-based guardrails sit inside the LLM context window and can be bypassed or forgotten. <code>agentlint</code> inspects your workspace files deterministically on your local disk before any prompt runs.
+        </p>
+
+        <div class="arch-grid">
+          <article class="arch-card">
+            <span class="arch-step">01 / WORKSPACE INPUTS</span>
+            <h3>Every agent config in one sweep</h3>
+            <p>Discovers root instructions, modular agent skills, editor rules, CLI sandboxes, MCP servers, and sensitive ignore files automatically.</p>
+            <div class="arch-chips">
+              <span class="arch-chip">AGENTS.md</span>
+              <span class="arch-chip">CLAUDE.md</span>
+              <span class="arch-chip">SKILL.md</span>
+              <span class="arch-chip">.cursor/rules/*.mdc</span>
+              <span class="arch-chip">.codex/config.toml</span>
+              <span class="arch-chip">.mcp.json</span>
+              <span class="arch-chip">.env</span>
+            </div>
+          </article>
+
+          <article class="arch-card is-core">
+            <span class="arch-step">02 / OFFLINE STATIC ENGINE</span>
+            <h3>31 deterministic Python rules</h3>
+            <p>Zero external runtime packages, zero network sockets, zero <code>subprocess</code> calls, and zero telemetry. Credentials found are always masked before output.</p>
+            <div class="arch-chips">
+              <span class="arch-chip">SEC001-006</span>
+              <span class="arch-chip">PRM001-004</span>
+              <span class="arch-chip">MCP001-005</span>
+              <span class="arch-chip">VIB001-003</span>
+              <span class="arch-chip">SKL / CUR / TOK</span>
+              <span class="arch-chip">~0.2s scan</span>
+            </div>
+          </article>
+
+          <article class="arch-card">
+            <span class="arch-step">03 / AUTOMATED GUARDRAILS</span>
+            <h3>Shield, fix, baseline, and MCP</h3>
+            <p>Auto-strip hidden Unicode, scaffold frontmatter, block critical errors on <code>pre-commit</code>, baseline legacy repos in CI, or expose 5 tools via <code>agentlint mcp</code>.</p>
+            <div class="arch-chips">
+              <span class="arch-chip">fix --all</span>
+              <span class="arch-chip">--baseline</span>
+              <span class="arch-chip">pre-commit shield</span>
+              <span class="arch-chip">SARIF 2.1.0</span>
+              <span class="arch-chip">agentlint mcp</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <section id="workflow">
       <div class="container">
-        <h2>Where agentlint fits in daily work</h2>
+        <span class="section-kicker">Workflow</span>
+        <h2>Where <code>agentlint</code> fits in daily Vibe Coding</h2>
         <p class="section-intro">
-          Vibe coding breaks down when agents lose track of real scripts, index <code>.env</code> secrets, or inherit unsafe configs copied from the web. These four moments keep your workspace fast and safe without slowing down prompting.
+          Fast prompting sessions go wrong when agents hallucinate scripts, read <code>.env</code> secrets into prompts, or load poisoned third-party skills. These four checkpoints prevent silent drift without slowing you down.
         </p>
 
         <ol class="workflow-list">
-          <li class="workflow-item">
-            <div>
-              <div class="stage-label">01 / STARTING A REPO</div>
-              <h3 class="stage-when">Bootstrap verified context</h3>
-            </div>
-            <div class="stage-detail">
-              <p>Run <code>agentlint init --smart</code> instead of writing <code>AGENTS.md</code> by hand or letting an agent guess project commands.</p>
-              <div class="stage-compare">
-                <div class="stage-box">
-                  <div class="stage-box-title sev-err">Without harness</div>
-                  Agent invents outdated <code>npm run</code> commands and reads local <code>.env</code> secrets during indexing.
-                </div>
-                <div class="stage-box">
-                  <div class="stage-box-title sev-ok">With init --smart</div>
-                  Inspects <code>package.json</code>, <code>pyproject.toml</code>, <code>go.mod</code>, or <code>Cargo.toml</code> and writes accurate <code>AGENTS.md</code> + <code>.gitignore</code> / <code>.cursorignore</code> / <code>.claudeignore</code>.
-                </div>
-              </div>
+          <li class="workflow-card">
+            <div class="stage-label">01 / STARTING A REPOSITORY</div>
+            <h3>Bootstrap verified context and secret shields</h3>
+            <p class="workflow-problem">
+              <strong>Without a check:</strong> Agents guess test/build commands and pull local <code>.env</code> keys straight into context.
+            </p>
+            <div class="workflow-fix">
+              <strong>Fix:</strong> Run <code>agentlint init --smart</code> to scan <code>package.json</code>, <code>pyproject.toml</code>, <code>go.mod</code>, or <code>Cargo.toml</code> and generate <code>AGENTS.md</code> + <code>.gitignore</code> / <code>.cursorignore</code> / <code>.claudeignore</code> shields.
             </div>
           </li>
 
-          <li class="workflow-item">
-            <div>
-              <div class="stage-label">02 / ADDING SKILLS OR MCP</div>
-              <h3 class="stage-when">Inspect third-party files before loading</h3>
-            </div>
-            <div class="stage-detail">
-              <p>Run <code>agentlint check .</code> and <code>agentlint fix . --all</code> after copying a <code>SKILL.md</code>, Cursor rule, or <code>.mcp.json</code>.</p>
-              <div class="stage-compare">
-                <div class="stage-box">
-                  <div class="stage-box-title sev-err">Silent risks</div>
-                  Zero-width or Unicode Tag smuggling (<code>U+E0000..U+E007F</code>), hidden HTML comment directives, or unpinned <code>npx -y</code> packages.
-                </div>
-                <div class="stage-box">
-                  <div class="stage-box-title sev-ok">Automated fix</div>
-                  Flags every unsafe directive, strips hidden Unicode, inserts missing <code>SKILL.md</code> / <code>.mdc</code> frontmatter stubs, and secures ignore shields via <code>fix --all</code>.
-                </div>
-              </div>
+          <li class="workflow-card">
+            <div class="stage-label">02 / IMPORTING SKILLS OR MCP SERVERS</div>
+            <h3>Inspect copied configs before trusting them</h3>
+            <p class="workflow-problem">
+              <strong>Without a check:</strong> Invisible bidi Unicode, <code>curl | sh</code> pipes, plaintext MCP tokens, or missing YAML frontmatter pass visual review.
+            </p>
+            <div class="workflow-fix">
+              <strong>Fix:</strong> Run <code>agentlint check .</code> across all 31 rules, or run <code>agentlint fix . --all</code> to clean hidden Unicode, scaffold missing <code>SKILL.md</code> / <code>.mdc</code> frontmatter, and shield secrets in one pass.
             </div>
           </li>
 
-          <li class="workflow-item">
-            <div>
-              <div class="stage-label">03 / BEFORE GIT PUSH</div>
-              <h3 class="stage-when">Non-intrusive pre-commit shield</h3>
-            </div>
-            <div class="stage-detail">
-              <p>Run <code>agentlint shield install</code> once per repository to catch leaks locally in ~0.2 seconds before commits leave your machine.</p>
-              <div class="stage-compare">
-                <div class="stage-box">
-                  <div class="stage-box-title sev-warn">Noise-free policy</div>
-                  Blocks commits <strong>only on critical ERRORs</strong> (exposed <code>.env</code>, hardcoded keys, hidden Unicode, broken JSON/TOML, dangerous sandbox flags).
-                </div>
-                <div class="stage-box">
-                  <div class="stage-box-title sev-ok">Full user control</div>
-                  Warnings never block commits. Bypass once with <code>git commit --no-verify</code> or remove anytime via <code>agentlint shield uninstall</code>.
-                </div>
-              </div>
+          <li class="workflow-card">
+            <div class="stage-label">03 / BEFORE GIT PUSH</div>
+            <h3>Block leaked secrets cleanly at commit time</h3>
+            <p class="workflow-problem">
+              <strong>Without a check:</strong> An unignored <code>.env</code> file or hardcoded key slips into Git history after a rapid iteration.
+            </p>
+            <div class="workflow-fix">
+              <strong>Fix:</strong> Run <code>agentlint shield install</code> to add a ~0.2s local Git <code>pre-commit</code> hook that blocks <strong>only critical <code>ERROR</code> findings</strong>, never warnings.
             </div>
           </li>
 
-          <li class="workflow-item">
-            <div>
-              <div class="stage-label">04 / MULTI-AGENT &amp; CI</div>
-              <h3 class="stage-when">Sync wrappers and run inside chat</h3>
-            </div>
-            <div class="stage-detail">
-              <p>Keep <code>AGENTS.md</code> canonical with <code>agentlint sync</code>, snapshot legacy repos with <code>--write-baseline</code> / <code>--baseline</code>, attach <code>agentlint mcp</code> in chat, and export SARIF 2.1.0 to GitHub Code Scanning.</p>
+          <li class="workflow-card">
+            <div class="stage-label">04 / MULTI-AGENT TEAMS &amp; CI</div>
+            <h3>Sync tool wrappers and adopt CI incrementally</h3>
+            <p class="workflow-problem">
+              <strong>Without a check:</strong> <code>AGENTS.md</code>, <code>CLAUDE.md</code>, and <code>.cursorrules</code> diverge, while legacy repos choke on strict CI lint checks.
+            </p>
+            <div class="workflow-fix">
+              <strong>Fix:</strong> Run <code>agentlint sync .</code> to unify wrappers, snapshot legacy state with <code>--write-baseline</code> and gate PRs with <code>--baseline</code>, or upload <code>--format sarif</code> to GitHub Code Scanning.
             </div>
           </li>
         </ol>
@@ -1120,16 +1625,17 @@
 
     <section id="rules">
       <div class="container">
+        <span class="section-kicker">Reference Catalog</span>
         <h2>All 31 built-in rules</h2>
         <p class="section-intro">
-          Search by rule ID, filename, or risk, or expand any row to see when the rule triggers and how to fix it. Disable any rule per line (<code>&lt;!-- agentlint-ignore RULE --&gt;</code>) or project-wide in <code>.agentlint.toml</code>.
+          Search by rule ID, filename, or risk, or expand any rule for technical trigger details and remediation. Suppress individual lines via <code>&lt;!-- agentlint-ignore RULE --&gt;</code> or project-wide in <code>.agentlint.toml</code>.
         </p>
 
         <div class="rules-toolbar">
           <div class="search-row">
             <div class="search-field">
-              <label for="rule-search">Search 31 rules</label>
-              <input id="rule-search" type="search" placeholder="Search by ID, file, or risk (e.g. SEC001, .env, npx, sandbox)" />
+              <label for="rule-search">Filter 31 rules by keyword, filename, or ID</label>
+              <input id="rule-search" type="search" placeholder="Try: SEC001, .env, npx, sandbox, SKL, tokens" />
             </div>
             <div id="rule-count" class="rule-count" aria-live="polite">Showing 31 of 31 rules</div>
           </div>
@@ -1157,20 +1663,7 @@
           </div>
         </div>
 
-        <div tabindex="0" role="region" aria-labelledby="rules-table-caption" class="table-wrapper">
-          <table class="rules-table">
-            <caption id="rules-table-caption" class="sr-only">Complete catalog of 31 agentlint rules with severity, category, and remediation guidance</caption>
-            <thead>
-              <tr>
-                <th scope="col">Rule</th>
-                <th scope="col">Severity</th>
-                <th scope="col">Category</th>
-                <th scope="col">What it checks &amp; how to fix</th>
-              </tr>
-            </thead>
-            <tbody id="rules-tbody"></tbody>
-          </table>
-        </div>
+        <div id="rules-list" class="rules-list" aria-live="polite"></div>
 
         <div id="rules-empty" class="empty-state" hidden>
           <p id="rules-empty-msg">No rules matched your active filters.</p>
@@ -1181,9 +1674,10 @@
 
     <section id="vs-filters">
       <div class="container">
-        <h2>How agentlint differs from built-in AI safety filters</h2>
+        <span class="section-kicker">Clarity Check</span>
+        <h2>How <code>agentlint</code> differs from built-in AI safety filters</h2>
         <p class="section-intro">
-          Cloud safety filters on OpenAI, Anthropic, or Google servers moderate chat prompts in transit. They do not audit the files sitting inside your repository.
+          Cloud safety filters moderate prompts on OpenAI, Anthropic, or Google servers during inference. They cannot audit unpushed repository files or unsafe local tool configs before your agent loads them.
         </p>
 
         <div class="compare-wrap">
@@ -1198,33 +1692,33 @@
             <tbody>
               <tr>
                 <th scope="row">Execution location</th>
-                <td>Provider server during inference</td>
-                <td>Local machine and GitHub CI before commit or agent load</td>
+                <td><span class="badge-no">Provider server during chat</span></td>
+                <td><span class="badge-yes">Local machine &amp; GitHub CI before commit</span></td>
               </tr>
               <tr>
-                <th scope="row">Stops .env and key leaks on git push</th>
-                <td>No</td>
-                <td>Yes (<code>VIB001</code>, <code>VIB002</code>, <code>SEC002</code>, <code>MCP002</code>, <code>shield</code>)</td>
+                <th scope="row">Stops <code>.env</code> and key leaks on <code>git push</code></th>
+                <td><span class="badge-no">No</span></td>
+                <td><span class="badge-yes">Yes</span> (<code>VIB001</code>, <code>VIB002</code>, <code>SEC002</code>, <code>MCP002</code>, <code>shield</code>)</td>
               </tr>
               <tr>
                 <th scope="row">Detects hidden Unicode backdoors</th>
-                <td>No</td>
-                <td>Yes (<code>SEC001</code>, <code>SEC003</code>, auto-clean with <code>fix</code>)</td>
+                <td><span class="badge-no">No</span></td>
+                <td><span class="badge-yes">Yes</span> (<code>SEC001</code>, <code>SEC003</code>, auto-clean via <code>fix</code>)</td>
               </tr>
               <tr>
                 <th scope="row">Catches unsafe repo sandbox overrides</th>
-                <td>No</td>
-                <td>Yes (<code>PRM001</code>, <code>PRM002</code>, <code>PRM003</code>)</td>
+                <td><span class="badge-no">No</span></td>
+                <td><span class="badge-yes">Yes</span> (<code>PRM001</code>, <code>PRM002</code>, <code>PRM003</code>)</td>
               </tr>
               <tr>
-                <th scope="row">Checks AGENTS.md drift &amp; token bloat</th>
-                <td>No</td>
-                <td>Yes (<code>REF001</code>, <code>VIB003</code>, <code>TOK001-004</code>, <code>DRF001-002</code>)</td>
+                <th scope="row">Checks <code>AGENTS.md</code> drift &amp; token bloat</th>
+                <td><span class="badge-no">No</span></td>
+                <td><span class="badge-yes">Yes</span> (<code>REF001</code>, <code>VIB003</code>, <code>TOK001-004</code>, <code>DRF001-002</code>)</td>
               </tr>
               <tr>
                 <th scope="row">Vendor scope</th>
-                <td>Single provider only</td>
-                <td>Codex, Claude Code, Cursor, Copilot, and Gemini in one run</td>
+                <td><span class="badge-no">Single provider only</span></td>
+                <td><span class="badge-yes">Codex, Claude Code, Cursor, Copilot &amp; Gemini</span></td>
               </tr>
             </tbody>
           </table>
@@ -1232,12 +1726,12 @@
 
         <div class="answer-grid">
           <div class="answer-box">
-            <h3>Not a SKILL.md prompt</h3>
-            <p><code>agentlint</code> is deterministic Python static analysis (like ESLint or Ruff), not prompt text. Run it directly from your CLI, in CI, or expose its 5 tools to agents via <code>agentlint mcp</code>.</p>
+            <h3>Not a <code>SKILL.md</code> prompt wrapper</h3>
+            <p><code>agentlint</code> is deterministic Python static analysis (like ESLint or Ruff), not LLM instructions. Run it directly from your CLI, in CI, or expose its 5 tools to agents via <code>agentlint mcp</code>.</p>
           </div>
           <div class="answer-box">
-            <h3>100% offline, secrets masked</h3>
-            <p>Zero runtime dependencies, zero network libraries (<code>urllib.request</code>, <code>socket</code>, telemetry are absent by design), zero subprocess calls. Detected secrets are always masked in reports.</p>
+            <h3>100% offline, secrets always masked</h3>
+            <p>Zero runtime dependencies, zero network libraries (<code>urllib.request</code>, <code>socket</code>, telemetry are absent by design), and zero subprocess calls. Exposed secrets are redacted in terminal, JSON, and SARIF output.</p>
           </div>
         </div>
       </div>
@@ -1245,17 +1739,20 @@
 
     <section id="integrations">
       <div class="container">
-        <h2>Connect to your tools</h2>
+        <span class="section-kicker">Integrations</span>
+        <h2>Drop into your existing workflow in 60 seconds</h2>
         <p class="section-intro">
-          Use the same 31 rules across your terminal, AI coding assistant, local Git hooks, and GitHub Security tab.
+          Run the exact same 31 deterministic rules from your AI assistant (via MCP), GitHub Actions, <code>pre-commit</code>, incremental CI baselines, or typed Python scripts.
         </p>
 
         <div class="tabs">
           <div role="tablist" aria-label="Integration configurations" class="tablist">
-            <button type="button" role="tab" id="tab-codex" aria-selected="true" tabindex="0">Codex TOML</button>
-            <button type="button" role="tab" id="tab-claude" aria-selected="false" tabindex="-1">Claude &amp; Cursor MCP</button>
-            <button type="button" role="tab" id="tab-ci" aria-selected="false" tabindex="-1">GitHub Actions &amp; SARIF</button>
-            <button type="button" role="tab" id="tab-precommit" aria-selected="false" tabindex="-1">Pre-commit</button>
+            <button type="button" role="tab" id="tab-codex" aria-controls="panel-codex" aria-selected="true" tabindex="0">Codex TOML</button>
+            <button type="button" role="tab" id="tab-claude" aria-controls="panel-claude" aria-selected="false" tabindex="-1">Claude &amp; Cursor MCP</button>
+            <button type="button" role="tab" id="tab-ci" aria-controls="panel-ci" aria-selected="false" tabindex="-1">GitHub Actions &amp; SARIF</button>
+            <button type="button" role="tab" id="tab-baseline" aria-controls="panel-baseline" aria-selected="false" tabindex="-1">Baseline CI</button>
+            <button type="button" role="tab" id="tab-precommit" aria-controls="panel-precommit" aria-selected="false" tabindex="-1">Pre-commit</button>
+            <button type="button" role="tab" id="tab-python" aria-controls="panel-python" aria-selected="false" tabindex="-1">Python API</button>
           </div>
 
           <div class="tab-panels">
@@ -1263,22 +1760,21 @@
               <div class="panel-body">
                 <div class="panel-head">
                   <h3>Add to <code>.codex/config.toml</code></h3>
-                  <button type="button" class="btn-control copy-btn" data-copy-target="code-codex">Copy</button>
+                  <button type="button" class="copy-btn" data-copy-target="code-codex">Copy</button>
                 </div>
-                <pre id="code-codex">[mcp_servers.agentlint]
+                <pre class="code-block" id="code-codex">[mcp_servers.agentlint]
 command = "agentlint"
 args = ["mcp"]</pre>
-                <p class="panel-note">Exposes 5 tools to OpenAI Codex: <code>agentlint_doctor</code>, <code>agentlint_check</code>, <code>agentlint_init_preview</code>, <code>agentlint_stats</code>, and <code>agentlint_explain_rule</code>.</p>
               </div>
             </div>
 
             <div role="tabpanel" id="panel-claude" aria-labelledby="tab-claude" hidden="until-found">
               <div class="panel-body">
                 <div class="panel-head">
-                  <h3>Add to <code>.mcp.json</code> (Claude Code or Cursor)</h3>
-                  <button type="button" class="btn-control copy-btn" data-copy-target="code-claude">Copy</button>
+                  <h3>Add to <code>.mcp.json</code> or <code>.cursor/mcp.json</code></h3>
+                  <button type="button" class="copy-btn" data-copy-target="code-claude">Copy</button>
                 </div>
-                <pre id="code-claude">{
+                <pre class="code-block" id="code-claude">{
   "mcpServers": {
     "agentlint": {
       "command": "agentlint",
@@ -1286,17 +1782,16 @@ args = ["mcp"]</pre>
     }
   }
 }</pre>
-                <p class="panel-note">Lets Claude Code or Cursor call real Python checks directly from chat instead of guessing file safety.</p>
               </div>
             </div>
 
             <div role="tabpanel" id="panel-ci" aria-labelledby="tab-ci" hidden="until-found">
               <div class="panel-body">
                 <div class="panel-head">
-                  <h3>GitHub Actions &amp; Code Scanning SARIF 2.1.0</h3>
-                  <button type="button" class="btn-control copy-btn" data-copy-target="code-ci">Copy</button>
+                  <h3>Run in GitHub Actions and upload SARIF 2.1.0</h3>
+                  <button type="button" class="copy-btn" data-copy-target="code-ci">Copy</button>
                 </div>
-                <pre id="code-ci">- name: Audit AI agent configs
+                <pre class="code-block" id="code-ci">- name: Audit AI agent configs
   uses: srawong1960-cloud/agentlint@v0.4.0
   with:
     path: "."
@@ -1305,27 +1800,55 @@ args = ["mcp"]</pre>
     output-file: "agentlint.sarif"
 
 - name: Check Vibe Readiness score
-  run: agentlint doctor . --fail-under 90</pre>
-                <p class="panel-note">Upload <code>agentlint.sarif</code> with <code>github/codeql-action/upload-sarif@v3</code> to view findings in your repository Security tab.</p>
+  run: agentlint doctor . --fail-under 90
+
+- name: Upload SARIF to GitHub Code Scanning
+  uses: github/codeql-action/upload-sarif@v3
+  with:
+    sarif_file: agentlint.sarif</pre>
+              </div>
+            </div>
+
+            <div role="tabpanel" id="panel-baseline" aria-labelledby="tab-baseline" hidden="until-found">
+              <div class="panel-body">
+                <div class="panel-head">
+                  <h3>Adopt incrementally on legacy repos with <code>--baseline</code></h3>
+                  <button type="button" class="copy-btn" data-copy-target="code-baseline">Copy</button>
+                </div>
+                <pre class="code-block" id="code-baseline"># 1. Snapshot current legacy findings once (.agentlint-baseline.json)
+agentlint check . --write-baseline
+
+# 2. Fail CI only on new findings introduced after baseline
+agentlint check . --baseline --fail-on error</pre>
               </div>
             </div>
 
             <div role="tabpanel" id="panel-precommit" aria-labelledby="tab-precommit" hidden="until-found">
               <div class="panel-body">
                 <div class="panel-head">
-                  <h3>Local Git Shield or <code>.pre-commit-config.yaml</code></h3>
-                  <button type="button" class="btn-control copy-btn" data-copy-target="code-precommit">Copy</button>
+                  <h3>Add to <code>.pre-commit-config.yaml</code> or install directly</h3>
+                  <button type="button" class="copy-btn" data-copy-target="code-precommit">Copy</button>
                 </div>
-                <pre id="code-precommit"># Option A: built-in 1-command hook (no pre-commit framework required)
-agentlint shield install
-
-# Option B: .pre-commit-config.yaml
-repos:
+                <pre class="code-block" id="code-precommit">repos:
   - repo: https://github.com/srawong1960-cloud/agentlint
     rev: v0.4.0
     hooks:
       - id: agentlint</pre>
-                <p class="panel-note">Option A installs a POSIX hook in <code>.git/hooks/pre-commit</code> without disturbing custom user hooks.</p>
+              </div>
+            </div>
+
+            <div role="tabpanel" id="panel-python" aria-labelledby="tab-python" hidden="until-found">
+              <div class="panel-body">
+                <div class="panel-head">
+                  <h3>Import PEP 561 typed helpers in Python</h3>
+                  <button type="button" class="copy-btn" data-copy-target="code-python">Copy</button>
+                </div>
+                <pre class="code-block" id="code-python">from pathlib import Path
+from agentlint import run_doctor, scan_path
+
+result = scan_path(Path("."))
+doctor = run_doctor(Path("."))
+print(f"Score: {doctor.score}/100 ({doctor.grade}), Findings: {len(result.findings)}")</pre>
               </div>
             </div>
           </div>
@@ -1334,13 +1857,15 @@ repos:
     </section>
   </main>
 
-  <footer class="container site-footer">
-    <span>MIT License. Built for OpenAI Codex, Claude Code, Cursor, Copilot, and Gemini workflows.</span>
-    <div class="footer-links">
-      <a href="https://github.com/srawong1960-cloud/agentlint">Repository</a>
-      <a href="https://github.com/srawong1960-cloud/agentlint/blob/main/docs/rules.md">Rules Markdown</a>
-      <a href="https://github.com/srawong1960-cloud/agentlint/blob/main/SECURITY.md">Security Policy</a>
-      <a href="https://github.com/srawong1960-cloud/agentlint/issues">Issues</a>
+  <footer>
+    <div class="container site-footer">
+      <span>agentlint v0.4.0 · MIT License · Python 3.11+ zero-dependency static analysis</span>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="https://github.com/srawong1960-cloud/agentlint">GitHub Repository</a>
+        <a href="https://github.com/srawong1960-cloud/agentlint/blob/main/docs/rules.md">Markdown Rules Spec</a>
+        <a href="https://github.com/srawong1960-cloud/agentlint/blob/main/CHANGELOG.md">Changelog</a>
+        <a href="https://github.com/srawong1960-cloud/agentlint/blob/main/SECURITY.md">Security Policy</a>
+      </nav>
     </div>
   </footer>
 
@@ -1371,12 +1896,12 @@ repos:
         { id: "MCP004", name: "mcp-missing-entrypoint", sev: "error", cat: "mcp", summary: "MCP server definition is missing both 'command' and 'url'.", detail: "Every MCP server entry must specify either a stdio `command` or a remote `url`.", fix: "Add a valid `command` or `url` field to the server entry." },
         { id: "MCP005", name: "mcp-insecure-http", sev: "warning", cat: "mcp", summary: "Remote MCP server uses unencrypted HTTP instead of HTTPS.", detail: "Allows `http://localhost` and `127.0.0.1` for local development, while flagging unencrypted `http://` for remote MCP hosts.", fix: "Switch remote MCP endpoints to `https://`." },
 
-        { id: "SKL001", name: "skill-missing-frontmatter", sev: "error", cat: "skills", summary: "SKILL.md is missing valid YAML frontmatter starting on line 1.", detail: "Per the Agent Skills specification (agentskills.io), `SKILL.md` must begin on line 1 with `---` YAML delimiters.", fix: "Add `---` YAML frontmatter with `name` and `description` at line 1." },
+        { id: "SKL001", name: "skill-missing-frontmatter", sev: "error", cat: "skills", summary: "SKILL.md is missing valid YAML frontmatter starting on line 1.", detail: "Per the Agent Skills specification (agentskills.io), `SKILL.md` must begin on line 1 with `---` YAML delimiters.", fix: "Run `agentlint fix . --frontmatter` or add `---` YAML frontmatter at line 1." },
         { id: "SKL002", name: "skill-missing-required-fields", sev: "error", cat: "skills", summary: "SKILL.md frontmatter is missing required 'name' or 'description' field.", detail: "Coding agents index `name` and `description` at session startup to decide when to load a skill.", fix: "Populate both `name` and `description` in the frontmatter." },
         { id: "SKL003", name: "skill-invalid-name", sev: "warning", cat: "skills", summary: "SKILL.md 'name' violates Agent Skills naming rules or parent directory match.", detail: "Enforces 1 to 64 chars of `[a-z0-9-]`, no leading/trailing/double hyphens, and matching parent directory name.", fix: "Use lowercase kebab-case matching the parent folder name." },
         { id: "SKL004", name: "skill-description-too-long", sev: "warning", cat: "skills", summary: "SKILL.md 'description' exceeds the 1,024-character specification limit.", detail: "Oversized skill descriptions bloat the startup prompt loaded into every coding session.", fix: "Keep `description` at or under 1,024 characters." },
 
-        { id: "CUR001", name: "cursor-mdc-missing-frontmatter", sev: "warning", cat: "cursor", summary: "Cursor .mdc rule file is missing YAML frontmatter (description/globs/alwaysApply).", detail: "Cursor uses `.cursor/rules/*.mdc` frontmatter (`description`, `globs`, `alwaysApply`) to decide when to attach a rule.", fix: "Add YAML frontmatter at line 1 of the `.mdc` file." },
+        { id: "CUR001", name: "cursor-mdc-missing-frontmatter", sev: "warning", cat: "cursor", summary: "Cursor .mdc rule file is missing YAML frontmatter (description/globs/alwaysApply).", detail: "Cursor uses `.cursor/rules/*.mdc` frontmatter (`description`, `globs`, `alwaysApply`) to decide when to attach a rule.", fix: "Run `agentlint fix . --frontmatter` or add YAML frontmatter at line 1." },
         { id: "CUR002", name: "cursor-always-apply-bloat", sev: "info", cat: "cursor", summary: "Large Cursor .mdc rule uses alwaysApply: true.", detail: "Flags rules with `alwaysApply: true` that exceed `max_always_apply_rule_tokens` (default 800 tokens), which inject into every chat turn.", fix: "Scope the rule using `globs` or `description` instead of `alwaysApply: true`." },
 
         { id: "TOK001", name: "token-budget-warning", sev: "warning", cat: "tokens", summary: "Instruction file exceeds recommended token budget.", detail: "Always-loaded instruction files above `max_file_tokens_warn` (default 2,500 tokens) consume context window on every turn.", fix: "Move deep reference docs out of `AGENTS.md` into linked files." },
@@ -1390,7 +1915,7 @@ repos:
         { id: "DRF002", name: "diverged-instruction-files", sev: "warning", cat: "drift", summary: "Sibling root instruction files have significantly diverged in size and content.", detail: "Fires when unlinked root instruction files differ by >= 2.5x and >= 300 characters.", fix: "Consolidate shared rules in `AGENTS.md` and run `agentlint sync .`." }
       ];
 
-      /* Theme Toggle (modern-web-guidance: meta[name="color-scheme"] + localStorage + storage sync) */
+      /* Theme Toggle */
       var metaScheme = document.querySelector('meta[name="color-scheme"]');
       var themeBtn = document.getElementById("theme-toggle");
 
@@ -1399,8 +1924,7 @@ repos:
       }
 
       function syncThemeButton() {
-        var current = getActiveTheme();
-        var isLight = current === "light";
+        var isLight = getActiveTheme() === "light";
         themeBtn.textContent = isLight ? "Dark mode" : "Light mode";
         themeBtn.setAttribute("aria-pressed", String(isLight));
       }
@@ -1436,7 +1960,7 @@ repos:
       });
 
       primaryNav.addEventListener("click", function (ev) {
-        if (ev.target.tagName === "A" && window.innerWidth <= 820) {
+        if (ev.target.tagName === "A" && window.innerWidth <= 900) {
           closeMenu(false);
         }
       });
@@ -1446,6 +1970,120 @@ repos:
           closeMenu(true);
         }
       });
+
+      /* Install Source Switcher */
+      var btnPyPi = document.getElementById("install-pypi");
+      var btnGit = document.getElementById("install-git");
+      var installCmd = document.getElementById("install-cmd");
+
+      function setInstallMode(mode) {
+        var isPyPi = mode === "pypi";
+        btnPyPi.setAttribute("aria-pressed", String(isPyPi));
+        btnGit.setAttribute("aria-pressed", String(!isPyPi));
+        installCmd.textContent = isPyPi
+          ? "pip install agentlint-cli"
+          : "pip install git+https://github.com/srawong1960-cloud/agentlint.git";
+      }
+
+      btnPyPi.addEventListener("click", function () { setInstallMode("pypi"); });
+      btnGit.addEventListener("click", function () { setInstallMode("git"); });
+
+      /* Interactive Before / After Doctor Simulator */
+      var simBeforeBtn = document.getElementById("sim-before");
+      var simAfterBtn = document.getElementById("sim-after");
+      var simCmd = document.getElementById("sim-cmd");
+      var simRing = document.getElementById("sim-ring");
+      var simScore = document.getElementById("sim-score");
+      var simGrade = document.getElementById("sim-grade");
+      var simSummary = document.getElementById("sim-summary");
+      var simFeed = document.getElementById("sim-feed");
+
+      var CIRCUMFERENCE = 207.35;
+
+      function setSimulator(mode) {
+        var isBefore = mode === "before";
+        simBeforeBtn.setAttribute("aria-pressed", String(isBefore));
+        simAfterBtn.setAttribute("aria-pressed", String(!isBefore));
+
+        if (isBefore) {
+          simCmd.textContent = "$ agentlint doctor examples/vulnerable_repo";
+          simScore.textContent = "27";
+          simScore.style.color = "var(--err)";
+          simRing.style.stroke = "var(--err)";
+          simRing.setAttribute("stroke-dashoffset", String(CIRCUMFERENCE * (1 - 0.27)));
+          simGrade.textContent = "Grade F";
+          simGrade.className = "grade-pill grade-f";
+          simSummary.innerHTML = "Scanned 6 file(s) in <code>examples/vulnerable_repo</code>: 9 errors, 9 warnings.";
+
+          document.getElementById("p1-val").textContent = "0 / 40";
+          document.getElementById("p1-val").style.color = "var(--err)";
+          document.getElementById("p1-bar").style.width = "4%";
+          document.getElementById("p1-bar").style.background = "var(--err)";
+
+          document.getElementById("p2-val").textContent = "17 / 25";
+          document.getElementById("p2-val").style.color = "var(--warn)";
+          document.getElementById("p2-bar").style.width = "68%";
+          document.getElementById("p2-bar").style.background = "var(--warn)";
+
+          document.getElementById("p3-val").textContent = "0 / 20";
+          document.getElementById("p3-val").style.color = "var(--err)";
+          document.getElementById("p3-bar").style.width = "4%";
+          document.getElementById("p3-bar").style.background = "var(--err)";
+
+          document.getElementById("p4-val").textContent = "10 / 15";
+          document.getElementById("p4-val").style.color = "var(--warn)";
+          document.getElementById("p4-bar").style.width = "67%";
+          document.getElementById("p4-bar").style.background = "var(--warn)";
+
+          simFeed.innerHTML =
+            '<li><span class="tag-err">ERROR PRM003</span><span>.claude/settings.json: <code>bypassPermissions</code> + <code>Bash(*)</code></span></li>' +
+            '<li><span class="tag-err">ERROR PRM001</span><span>.codex/config.toml: <code>sandbox_mode = "danger-full-access"</code></span></li>' +
+            '<li><span class="tag-err">ERROR PRM002</span><span>.codex/config.toml: <code>approval_policy = "never"</code></span></li>' +
+            '<li><span class="tag-err">ERROR MCP002</span><span>.mcp.json: plaintext key in <code>env.SERVICE_API_KEY</code></span></li>' +
+            '<li><span class="tag-err">ERROR SEC001</span><span>AGENTS.md:6:33: hidden <code>U+200B</code> zero-width space</span></li>' +
+            '<li><span class="tag-warn">WARN  MCP003</span><span>.mcp.json: unpinned <code>npx -y</code> remote package</span></li>';
+        } else {
+          simCmd.textContent = "$ agentlint doctor . --fail-under 90";
+          simScore.textContent = "100";
+          simScore.style.color = "var(--ok)";
+          simRing.style.stroke = "var(--ok)";
+          simRing.setAttribute("stroke-dashoffset", "0");
+          simGrade.textContent = "Grade A";
+          simGrade.className = "grade-pill grade-a";
+          simSummary.innerHTML = "Clean workspace after <code>agentlint fix . --all</code> and scoped configs: 0 errors, 0 warnings.";
+
+          document.getElementById("p1-val").textContent = "40 / 40";
+          document.getElementById("p1-val").style.color = "var(--ok)";
+          document.getElementById("p1-bar").style.width = "100%";
+          document.getElementById("p1-bar").style.background = "var(--ok)";
+
+          document.getElementById("p2-val").textContent = "25 / 25";
+          document.getElementById("p2-val").style.color = "var(--ok)";
+          document.getElementById("p2-bar").style.width = "100%";
+          document.getElementById("p2-bar").style.background = "var(--ok)";
+
+          document.getElementById("p3-val").textContent = "20 / 20";
+          document.getElementById("p3-val").style.color = "var(--ok)";
+          document.getElementById("p3-bar").style.width = "100%";
+          document.getElementById("p3-bar").style.background = "var(--ok)";
+
+          document.getElementById("p4-val").textContent = "15 / 15";
+          document.getElementById("p4-val").style.color = "var(--ok)";
+          document.getElementById("p4-bar").style.width = "100%";
+          document.getElementById("p4-bar").style.background = "var(--ok)";
+
+          simFeed.innerHTML =
+            '<li><span class="tag-ok">PASS  SEC001</span><span>Invisible zero-width / bidi Unicode stripped safely</span></li>' +
+            '<li><span class="tag-ok">PASS  VIB001</span><span><code>.gitignore</code>, <code>.cursorignore</code> &amp; <code>.claudeignore</code> shield <code>.env</code></span></li>' +
+            '<li><span class="tag-ok">PASS  SKL001</span><span>Valid YAML frontmatter present on <code>SKILL.md</code> &amp; <code>.mdc</code></span></li>' +
+            '<li><span class="tag-ok">PASS  PRM001</span><span>Codex &amp; Claude Code permissions scoped to safe workspace</span></li>' +
+            '<li><span class="tag-ok">PASS  MCP002</span><span>MCP secrets moved to <code>${ENV_VAR}</code> + pinned versions</span></li>' +
+            '<li><span class="tag-ok">PASS  SHIELD</span><span>Git <code>pre-commit</code> hook active (blocks ERRORs only)</span></li>';
+        }
+      }
+
+      simBeforeBtn.addEventListener("click", function () { setSimulator("before"); });
+      simAfterBtn.addEventListener("click", function () { setSimulator("after"); });
 
       /* Copy buttons */
       var copyStatus = document.getElementById("copy-status");
@@ -1463,17 +2101,15 @@ repos:
           }
 
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(showCopied, function () {
-              showCopied();
-            });
+            navigator.clipboard.writeText(text).then(showCopied, showCopied);
           } else {
             showCopied();
           }
         });
       });
 
-      /* 31-Rule Interactive Table & Filters */
-      var tbody = document.getElementById("rules-tbody");
+      /* 31-Rule Interactive Explorer */
+      var rulesList = document.getElementById("rules-list");
       var searchInput = document.getElementById("rule-search");
       var countEl = document.getElementById("rule-count");
       var emptyEl = document.getElementById("rules-empty");
@@ -1488,6 +2124,12 @@ repos:
         if (sev === "error") return "sev-err";
         if (sev === "warning") return "sev-warn";
         return "sev-info";
+      }
+
+      function itemBorderClass(sev) {
+        if (sev === "error") return "is-err";
+        if (sev === "warning") return "is-warn";
+        return "is-info";
       }
 
       function escapeHtml(str) {
@@ -1514,13 +2156,13 @@ repos:
           return true;
         });
 
-        tbody.innerHTML = matched.map(function (r) {
+        rulesList.innerHTML = matched.map(function (r) {
           return (
-            "<tr>" +
-              '<th scope="row">' + escapeHtml(r.id) + '<span class="rule-name">' + escapeHtml(r.name) + "</span></th>" +
-              '<td><span class="sev-tag ' + sevClass(r.sev) + '">' + escapeHtml(r.sev) + "</span></td>" +
-              "<td>" + escapeHtml(r.cat) + "</td>" +
-              "<td>" +
+            '<article class="rule-item ' + itemBorderClass(r.sev) + '">' +
+              '<div class="rule-id-cell">' + escapeHtml(r.id) + '<span class="rule-name">' + escapeHtml(r.name) + "</span></div>" +
+              '<div><span class="sev-tag ' + sevClass(r.sev) + '">' + escapeHtml(r.sev) + "</span></div>" +
+              '<div class="cat-tag">' + escapeHtml(r.cat) + "</div>" +
+              "<div>" +
                 '<p class="rule-summary">' + escapeHtml(r.summary) + "</p>" +
                 '<details class="rule-details">' +
                   "<summary>Details &amp; fix</summary>" +
@@ -1529,8 +2171,8 @@ repos:
                     "<p><strong>Fix:</strong> " + formatInlineCode(r.fix) + "</p>" +
                   "</div>" +
                 "</details>" +
-              "</td>" +
-            "</tr>"
+              "</div>" +
+            "</article>"
           );
         }).join("");
 
@@ -1574,7 +2216,7 @@ repos:
 
       renderRules();
 
-      /* Accessible ARIA Tabs (roving tabindex + arrow keys + hidden="until-found" + beforematch) */
+      /* Accessible ARIA Tabs */
       var tablist = document.querySelector('[role="tablist"]');
       var tabs = Array.prototype.slice.call(tablist.querySelectorAll('[role="tab"]'));
       var panels = tabs.map(function (t) {

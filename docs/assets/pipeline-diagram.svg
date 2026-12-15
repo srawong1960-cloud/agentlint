@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" width="1200" height="260" role="img" aria-labelledby="title desc">
+  <title id="title">agentlint Local Analysis Pipeline</title>
+  <desc id="desc">Three-stage local security architecture: Agent Configs feed the 31-rule offline engine, producing Pre-commit Shields, Auto-Fixes, Doctor Scores, and SARIF/MCP outputs.</desc>
+
+  <!-- Outer Card -->
+  <rect width="1200" height="260" rx="16" fill="#0F151E"/>
+  <rect x="1" y="1" width="1198" height="258" rx="15" fill="none" stroke="#273244" stroke-width="1.5"/>
+
+  <!-- Stage 1: Inputs -->
+  <g transform="translate(36, 30)">
+    <rect x="0" y="0" width="328" height="200" rx="12" fill="#161E2B" stroke="#334155" stroke-width="1.5"/>
+    <rect x="18" y="18" width="96" height="24" rx="6" fill="#1E293B"/>
+    <text x="66" y="34" text-anchor="middle" fill="#94A3B8" font-family="ui-monospace,monospace" font-size="11" font-weight="700">01 · INPUTS</text>
+    <text x="18" y="68" fill="#F8FAFC" font-family="system-ui,-apple-system,sans-serif" font-size="20" font-weight="700">AI Agent Configs</text>
+    <text x="18" y="96" fill="#CBD5E1" font-family="ui-monospace,monospace" font-size="12.5">AGENTS.md · CLAUDE.md · GEMINI.md</text>
+    <text x="18" y="118" fill="#CBD5E1" font-family="ui-monospace,monospace" font-size="12.5">SKILL.md · .cursor/rules/*.mdc</text>
+    <text x="18" y="140" fill="#CBD5E1" font-family="ui-monospace,monospace" font-size="12.5">.codex/config.toml · .claude/settings</text>
+    <text x="18" y="162" fill="#CBD5E1" font-family="ui-monospace,monospace" font-size="12.5">.mcp.json · .env · .gitignore</text>
+    <text x="18" y="184" fill="#94A3B8" font-family="system-ui,sans-serif" font-size="12">Audited before agents or git push see them</text>
+  </g>
+
+  <!-- Connector 1 -> 2 -->
+  <g transform="translate(368, 130)">
+    <line x1="0" y1="0" x2="48" y2="0" stroke="#F59E0B" stroke-width="2.5" stroke-dasharray="5 4"/>
+    <path d="M40 -7 L50 0 L40 7" fill="none" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Stage 2: Local Engine -->
+  <g transform="translate(424, 24)">
+    <rect x="0" y="0" width="352" height="212" rx="12" fill="#182230" stroke="#F59E0B" stroke-width="2"/>
+    <rect x="20" y="18" width="136" height="24" rx="6" fill="#451A03" stroke="#F59E0B" stroke-width="1"/>
+    <text x="88" y="34" text-anchor="middle" fill="#FCD34D" font-family="ui-monospace,monospace" font-size="11" font-weight="700">02 · LOCAL ENGINE</text>
+    <text x="20" y="70" fill="#F8FAFC" font-family="system-ui,-apple-system,sans-serif" font-size="21" font-weight="800">31 Deterministic Rules</text>
+    <text x="20" y="96" fill="#CBD5E1" font-family="system-ui,sans-serif" font-size="13.5">Pure Python 3.11+ static analysis (~0.2s)</text>
+
+    <rect x="20" y="114" width="148" height="32" rx="7" fill="#0F172A" stroke="#334155" stroke-width="1"/>
+    <text x="94" y="135" text-anchor="middle" fill="#FCA5A5" font-family="ui-monospace,monospace" font-size="12" font-weight="600">SEC / PRM / MCP</text>
+
+    <rect x="180" y="114" width="152" height="32" rx="7" fill="#0F172A" stroke="#334155" stroke-width="1"/>
+    <text x="256" y="135" text-anchor="middle" fill="#7DD3FC" font-family="ui-monospace,monospace" font-size="12" font-weight="600">SKL / VIB / TOK</text>
+
+    <rect x="20" y="158" width="312" height="34" rx="7" fill="#064E3B" stroke="#10B981" stroke-width="1"/>
+    <text x="176" y="179" text-anchor="middle" fill="#A7F3D0" font-family="ui-monospace,monospace" font-size="12" font-weight="700">ZERO NETWORK · ZERO TELEMETRY</text>
+  </g>
+
+  <!-- Connector 2 -> 3 -->
+  <g transform="translate(780, 130)">
+    <line x1="0" y1="0" x2="48" y2="0" stroke="#10B981" stroke-width="2.5" stroke-dasharray="5 4"/>
+    <path d="M40 -7 L50 0 L40 7" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Stage 3: Protected Outputs -->
+  <g transform="translate(836, 30)">
+    <rect x="0" y="0" width="328" height="200" rx="12" fill="#10221D" stroke="#059669" stroke-width="1.5"/>
+    <rect x="18" y="18" width="112" height="24" rx="6" fill="#064E3B"/>
+    <text x="74" y="34" text-anchor="middle" fill="#6EE7B7" font-family="ui-monospace,monospace" font-size="11" font-weight="700">03 · OUTPUTS</text>
+    <text x="18" y="68" fill="#F8FAFC" font-family="system-ui,-apple-system,sans-serif" font-size="20" font-weight="700">Protected Workflow</text>
+    <text x="18" y="96" fill="#D1FAE5" font-family="ui-monospace,monospace" font-size="12.5">[shield]  pre-commit blocks ERRORs</text>
+    <text x="18" y="118" fill="#D1FAE5" font-family="ui-monospace,monospace" font-size="12.5">[fix]     strips Unicode &amp; frontmatter</text>
+    <text x="18" y="140" fill="#D1FAE5" font-family="ui-monospace,monospace" font-size="12.5">[doctor]  0-100 Vibe Readiness score</text>
+    <text x="18" y="162" fill="#D1FAE5" font-family="ui-monospace,monospace" font-size="12.5">[ci]      baseline diff + SARIF 2.1.0</text>
+    <text x="18" y="184" fill="#6EE7B7" font-family="ui-monospace,monospace" font-size="12.5">[mcp]     5 native stdio agent tools</text>
+  </g>
+</svg>
