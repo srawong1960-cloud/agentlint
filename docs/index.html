@@ -3,222 +3,1282 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>agentlint — Vibe Doctor &amp; Security Auditor for AI Coding Agents</title>
+  <meta name="color-scheme" content="dark" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("agentlint-theme");
+        if (saved === "light" || saved === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <title>agentlint: DevSecOps Linter and 31-Rule Reference for AI Coding Agents</title>
   <style>
     :root {
-      --bg: #0b0f17;
-      --surface: #121826;
-      --surface-2: #182032;
-      --border: #263147;
-      --text: #e6edf3;
-      --muted: #9aa7bd;
-      --accent: #38bdf8;
-      --green: #34d399;
-      --amber: #fbbf24;
-      --red: #f87171;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color-scheme: dark;
+      --bg: #111210;
+      --surface: #181A17;
+      --elevated: #20231F;
+      --text: #EFECE6;
+      --muted: #B5B8AF;
+      --border: #2E322C;
+      --border-strong: #5E6359;
+      --accent: #F2B705;
+      --accent-ink: #111210;
+      --err: #F87171;
+      --warn: #FBBF24;
+      --info: #7DD3FC;
+      --ok: #6EE7B7;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius: 6px;
     }
-    * { box-sizing: border-box; }
+
+    :root:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+      --bg: #F5F4EF;
+      --surface: #FFFFFF;
+      --elevated: #EAE8E0;
+      --text: #161714;
+      --muted: #4E5249;
+      --border: #D8D6CC;
+      --border-strong: #75786F;
+      --accent: #8A5A00;
+      --accent-ink: #FFFFFF;
+      --err: #B91C1C;
+      --warn: #92400E;
+      --info: #0369A1;
+      --ok: #047857;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
     body {
       margin: 0;
-      font-family: var(--sans);
-      background: radial-gradient(circle at top, #131c2e 0%, var(--bg) 55%);
+      background: var(--bg);
       color: var(--text);
+      font-family: var(--sans);
+      font-size: 1rem;
       line-height: 1.6;
+      overflow-x: clip;
     }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    .container { max-width: 1020px; margin: 0 auto; padding: 0 20px; }
-    header {
+
+    /* Base interactive affordances (R-32, R-39) */
+    a[href], button, summary, label[for], select, [role="tab"] {
+      cursor: pointer;
+    }
+
+    button:disabled, [aria-disabled="true"] {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    a:hover {
+      text-decoration-thickness: 2px;
+    }
+
+    code, pre, kbd {
+      font-family: var(--mono);
+    }
+
+    code {
+      font-size: 0.9em;
+      background: var(--elevated);
+      padding: 0.12em 0.36em;
+      border-radius: 3px;
+    }
+
+    .skip-link {
+      position: absolute;
+      inset-inline-start: -9999px;
+      inset-block-start: 0.75rem;
+      background: var(--accent);
+      color: var(--accent-ink);
+      padding: 0.65rem 1rem;
+      font-weight: 700;
+      z-index: 100;
+      border-radius: var(--radius);
+      text-decoration: none;
+    }
+
+    .skip-link:focus {
+      inset-inline-start: 0.75rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header & Navigation */
+    .site-header {
       border-bottom: 1px solid var(--border);
-      padding: 18px 0;
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 64px;
+    }
+
+    .wordmark {
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+      min-height: 44px;
+      align-items: center;
+    }
+
+    .wordmark-ver {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .primary-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .primary-nav a {
+      color: var(--muted);
+      text-decoration: none;
+      padding: 10px 12px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.94rem;
+      font-weight: 500;
+      border-radius: var(--radius);
+    }
+
+    .primary-nav a:hover {
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .btn-control {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 8px 14px;
+      min-height: 44px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: var(--sans);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .btn-control:hover {
+      background: var(--elevated);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 10px 18px;
+      min-height: 44px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(0.95);
+      text-decoration: none;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    @media (max-width: 820px) {
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .primary-nav {
+        display: none;
+        position: absolute;
+        top: 64px;
+        left: 0;
+        right: 0;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px 24px 16px;
+        gap: 4px;
+      }
+
+      .primary-nav.is-open {
+        display: flex;
+      }
+
+      .primary-nav a {
+        justify-content: flex-start;
+      }
+    }
+
+    /* Hero: Asymmetric 2-column split */
+    .hero {
+      padding: 48px 0 56px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+      gap: 40px;
+      align-items: start;
+    }
+
+    .hero-grid > * {
+      min-width: 0;
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
+      }
+    }
+
+    .hero h1 {
+      margin: 0 0 16px;
+      font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+    }
+
+    .hero-lead {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 1.06rem;
+      max-width: 60ch;
+    }
+
+    .install-strip {
+      display: flex;
+      align-items: stretch;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+      max-width: 100%;
+    }
+
+    .install-cmd {
+      flex: 1;
+      min-width: 0;
+      padding: 11px 14px;
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      color: var(--text);
+      overflow-x: auto;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+    }
+
+    .copy-btn {
+      border: 0;
+      border-inline-start: 1px solid var(--border-strong);
+      background: var(--elevated);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0 16px;
+      min-height: 44px;
+      min-width: 76px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+    }
+
+    .copy-btn:hover {
+      background: var(--border);
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .meta-facts {
+      margin: 22px 0 0;
+      padding: 16px 0 0;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 28px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .meta-facts strong {
+      color: var(--text);
+    }
+
+    /* Audit Ledger (plain real CLI evidence, zero fake OS dots) */
+    .ledger {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .ledger-head {
+      background: var(--elevated);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px 12px;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+    }
+
+    .ledger-cmd {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .ledger-grade {
+      color: var(--err);
+      font-weight: 700;
+    }
+
+    .ledger-body {
+      padding: 16px;
+      font-family: var(--mono);
+      font-size: 0.83rem;
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+
+    .ledger-pillars {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px 12px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pillar-val {
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .ledger-findings {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 6px;
+    }
+
+    .sev-err { color: var(--err); font-weight: 700; }
+    .sev-warn { color: var(--warn); font-weight: 700; }
+    .sev-info { color: var(--info); font-weight: 700; }
+    .sev-ok { color: var(--ok); font-weight: 700; }
+
+    /* Shared section spacing */
+    section {
+      padding: 56px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    section h2 {
+      margin: 0 0 10px;
+      font-size: clamp(1.4rem, 2.5vw, 1.85rem);
+      letter-spacing: -0.02em;
+    }
+
+    .section-intro {
+      margin: 0 0 28px;
+      color: var(--muted);
+      max-width: 70ch;
+    }
+
+    /* Section 1: 4-Stage Workflow Timeline (vertical ledger, not 3-card row) */
+    .workflow-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .workflow-item {
+      display: grid;
+      grid-template-columns: minmax(190px, 0.34fr) minmax(0, 1fr);
+      gap: 16px 32px;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--border);
+      align-items: start;
+    }
+
+    @media (max-width: 720px) {
+      .workflow-item {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+    }
+
+    .stage-label {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .stage-when {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text);
+    }
+
+    .stage-detail p {
+      margin: 0 0 10px;
+      color: var(--muted);
+    }
+
+    .stage-compare {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .stage-compare {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .stage-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      font-size: 0.9rem;
+    }
+
+    .stage-box-title {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    /* Section 2: Interactive 31-Rule Catalog */
+    .rules-toolbar {
+      display: grid;
+      gap: 14px;
+      margin-bottom: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .search-field {
+      flex: 1 1 300px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .search-field label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .search-field input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      font-family: var(--sans);
+      font-size: 0.96rem;
+    }
+
+    .rule-count {
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      color: var(--muted);
+      padding: 10px 0;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .filter-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      min-width: 74px;
+    }
+
+    .chip-btn {
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 8px 12px;
+      min-height: 44px;
+      font-family: var(--sans);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .chip-btn:hover {
+      color: var(--text);
+      background: var(--elevated);
+    }
+
+    .chip-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    /* Responsive Table (modern-web-guidance pattern) */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(680px, 78vh);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--surface);
+      container-type: inline-size;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      text-align: left;
+      font-size: 0.93rem;
+    }
+
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--elevated);
+    }
+
+    thead th {
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    tbody th, tbody td {
+      padding: 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child th, tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    tbody th {
+      font-family: var(--mono);
+      font-weight: 700;
+      white-space: nowrap;
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .rule-name {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .sev-tag {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border: 1px solid currentColor;
+      border-radius: 4px;
+    }
+
+    .rule-summary {
+      font-weight: 600;
+      color: var(--text);
+      margin: 0 0 6px;
+    }
+
+    .rule-details summary {
+      display: inline-block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+      padding: 6px 0;
+    }
+
+    .rule-details-body {
+      margin-top: 8px;
+      padding: 10px 12px;
+      background: var(--elevated);
+      border-radius: var(--radius);
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .rule-details-body p {
+      margin: 0 0 6px;
+    }
+
+    .rule-details-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    @container (width < 720px) {
+      .table-wrapper {
+        max-block-size: none;
+        border: 0;
+        background: transparent;
+      }
+
+      .rules-table,
+      .rules-table thead,
+      .rules-table tbody,
+      .rules-table tr,
+      .rules-table th,
+      .rules-table td {
+        display: block;
+      }
+
+      .rules-table thead {
+        display: none;
+      }
+
+      .rules-table tbody tr {
+        background: var(--surface);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius);
+        margin-bottom: 12px;
+      }
+
+      .rules-table tbody th {
+        background: var(--elevated);
+        border-bottom: 1px solid var(--border);
+        border-radius: var(--radius) var(--radius) 0 0;
+      }
+
+      .rules-table tbody td {
+        border-bottom: 1px solid var(--border);
+      }
+
+      .rules-table tbody td::before {
+        display: block;
+        font-family: var(--mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+
+      .rules-table tbody td:nth-child(2)::before { content: "Severity"; }
+      .rules-table tbody td:nth-child(3)::before { content: "Category"; }
+      .rules-table tbody td:nth-child(4)::before { content: "Check & Remediation"; }
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 28px 20px;
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    .empty-state p {
+      margin: 0 0 14px;
+      color: var(--muted);
+    }
+
+    /* Section 3: Comparison Table + Plain Answers */
+    .compare-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--surface);
+      margin-bottom: 24px;
+    }
+
+    .compare-table th:first-child,
+    .compare-table td:first-child {
+      min-width: 190px;
+    }
+
+    .answer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 720px) {
+      .answer-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .answer-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .answer-box h3 {
+      margin: 0 0 8px;
+      font-size: 1.02rem;
+    }
+
+    .answer-box p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    /* Section 4: Accessible ARIA Tabs (modern-web-guidance pattern) */
+    .tablist {
+      display: flex;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border-strong);
+      gap: 4px;
+    }
+
+    [role="tab"] {
+      position: relative;
+      flex: none;
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      padding: 12px 16px;
+      min-height: 44px;
+      font-family: var(--sans);
+      font-size: 0.94rem;
+      font-weight: 600;
+    }
+
+    [role="tab"]:hover {
+      color: var(--text);
+    }
+
+    [role="tab"][aria-selected="true"] {
+      color: var(--accent);
+    }
+
+    [role="tab"][aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 3px solid var(--accent);
+    }
+
+    .tab-panels {
+      margin-top: 16px;
+    }
+
+    .panel-body {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .panel-head h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .panel-body pre {
+      margin: 0;
+      padding: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      font-size: 0.87rem;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .panel-note {
+      margin: 12px 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* Footer */
+    .site-footer {
+      padding: 32px 0 48px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
-    }
-    .brand { font-weight: 800; font-size: 1.2rem; letter-spacing: -0.02em; color: var(--text); }
-    .brand span { color: var(--green); }
-    nav { display: flex; gap: 20px; font-size: 0.95rem; }
-    .hero { padding: 56px 0 36px; text-align: center; }
-    .pill {
-      display: inline-block;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: var(--accent);
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 18px;
-    }
-    h1 {
-      font-size: clamp(2rem, 4.5vw, 3.1rem);
-      line-height: 1.15;
-      margin: 0 0 16px;
-      letter-spacing: -0.03em;
-    }
-    .subtitle {
-      max-width: 720px;
-      margin: 0 auto 28px;
+      gap: 16px;
+      font-size: 0.9rem;
       color: var(--muted);
-      font-size: 1.1rem;
     }
-    .install-box {
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-links a {
+      color: var(--muted);
+      min-height: 44px;
       display: inline-flex;
       align-items: center;
-      gap: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 12px 20px;
-      border-radius: 10px;
-      font-family: var(--mono);
-      font-size: 0.98rem;
-      color: var(--green);
-      margin-bottom: 28px;
     }
-    .cta-row { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-bottom: 38px; }
-    .btn {
-      padding: 11px 20px;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.95rem;
-      border: 1px solid var(--border);
-      background: var(--surface);
+
+    .footer-links a:hover {
       color: var(--text);
     }
-    .btn-primary {
-      background: linear-gradient(135deg, #0ea5e9, #10b981);
-      color: #06111c;
-      border: none;
-    }
-    .hero-img {
-      width: 100%;
-      max-width: 860px;
-      border-radius: 14px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-    }
-    section { padding: 48px 0; border-top: 1px solid var(--border); }
-    h2 { font-size: 1.65rem; margin: 0 0 12px; letter-spacing: -0.02em; }
-    .section-lead { color: var(--muted); margin: 0 0 28px; }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 18px;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-    }
-    .card h3 { margin: 0 0 8px; font-size: 1.08rem; }
-    .card p { margin: 0 0 12px; color: var(--muted); font-size: 0.94rem; }
-    pre {
-      margin: 0;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px 14px;
-      overflow-x: auto;
-      font-family: var(--mono);
-      font-size: 0.86rem;
-      color: #cbd5e1;
-    }
-    .rule-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-    }
-    .badge { font-family: var(--mono); font-size: 0.8rem; color: var(--accent); font-weight: 700; }
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 28px 0 40px;
-      color: var(--muted);
-      font-size: 0.9rem;
-      text-align: center;
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="brand">agent<span>lint</span> <small style="color:var(--muted);font-weight:500;">v0.3.0</small></div>
-      <nav>
-        <a href="#workflow">Vibe Workflow</a>
-        <a href="#rules">30 Rules</a>
-        <a href="#mcp">MCP Server</a>
-        <a href="#faq">FAQ</a>
-        <a href="https://github.com/srawong1960-cloud/agentlint">GitHub</a>
-      </nav>
-    </header>
+  <a class="skip-link" href="#main">Skip to main content</a>
 
-    <div class="hero">
-      <div class="pill">Zero Runtime Dependencies · Python 3.11+ · 100% Offline</div>
-      <h1>Guardrails for Vibe Coders &amp; AI Coding Agents</h1>
-      <p class="subtitle">
-        Audit <code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>SKILL.md</code>, Cursor <code>.mdc</code> rules,
-        <code>.codex/config.toml</code>, <code>.claude/settings.json</code>, and <code>mcp.json</code>.
-        Stop Rules File Backdoors, secret leaks, sandbox bypasses, and context rot in one command.
-      </p>
-      <div class="install-box">$ pip install git+https://github.com/srawong1960-cloud/agentlint.git</div>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="https://github.com/srawong1960-cloud/agentlint">View on GitHub</a>
-        <a class="btn" href="https://github.com/srawong1960-cloud/agentlint/blob/main/docs/rules.md">Explore All 30 Rules</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="wordmark" href="#main">agentlint <span class="wordmark-ver">v0.3.0</span></a>
+      <div class="header-actions">
+        <nav id="primary-nav" class="primary-nav" aria-label="Primary">
+          <a href="#workflow">Workflow</a>
+          <a href="#rules">31 Rules</a>
+          <a href="#vs-filters">vs. AI Filters</a>
+          <a href="#integrations">Integrations</a>
+          <a href="https://github.com/srawong1960-cloud/agentlint">GitHub</a>
+        </nav>
+        <button type="button" id="theme-toggle" class="btn-control" aria-pressed="false">Light mode</button>
+        <button type="button" id="menu-toggle" class="btn-control menu-toggle" aria-expanded="false" aria-controls="primary-nav">Menu</button>
       </div>
-      <img class="hero-img" src="assets/demo-doctor.svg" alt="agentlint doctor terminal scorecard" />
     </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <h1>Static security and context hygiene for AI coding agents</h1>
+          <p class="hero-lead">
+            <code>agentlint</code> audits <code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>SKILL.md</code>, Cursor <code>.mdc</code> rules, <code>.codex/config.toml</code>, <code>.claude/settings.json</code>, <code>mcp.json</code>, and <code>.env</code> ignore shields locally before secrets leak or poisoned instructions reach your coding agent.
+          </p>
+
+          <div class="install-strip">
+            <code class="install-cmd" id="install-cmd">pip install git+https://github.com/srawong1960-cloud/agentlint.git</code>
+            <button type="button" class="copy-btn" data-copy-target="install-cmd">Copy</button>
+          </div>
+          <span id="copy-status" class="sr-only" aria-live="polite"></span>
+
+          <div class="hero-cta-row">
+            <a class="btn-primary" href="#rules">Browse all 31 rules</a>
+            <a class="btn-control" href="https://github.com/srawong1960-cloud/agentlint">Read source on GitHub</a>
+          </div>
+
+          <div class="meta-facts">
+            <span><strong>31</strong> deterministic rules</span>
+            <span><strong>0</strong> external dependencies</span>
+            <span><strong>100%</strong> offline (no telemetry)</span>
+            <span><strong>5</strong> native MCP tools</span>
+          </div>
+        </div>
+
+        <aside class="ledger" aria-label="Sample audit output from examples/vulnerable_repo">
+          <div class="ledger-head">
+            <span class="ledger-cmd">$ agentlint doctor examples/vulnerable_repo</span>
+            <span class="ledger-grade">27/100 (Grade F)</span>
+          </div>
+          <div class="ledger-body">
+            <div class="ledger-pillars">
+              <span>Security &amp; Secret Shield</span>
+              <span class="pillar-val sev-err">0 / 40</span>
+              <span>Context Hygiene &amp; Anti-Rot</span>
+              <span class="pillar-val sev-warn">17 / 25</span>
+              <span>Agent &amp; Skill Config Integrity</span>
+              <span class="pillar-val sev-err">0 / 20</span>
+              <span>Git &amp; CI Safety Net</span>
+              <span class="pillar-val sev-warn">10 / 15</span>
+            </div>
+            <ul class="ledger-findings">
+              <li><span class="sev-err">ERROR PRM003</span> .claude/settings.json: <code>bypassPermissions</code> + <code>Bash(*)</code></li>
+              <li><span class="sev-err">ERROR PRM001</span> .codex/config.toml: <code>sandbox_mode = "danger-full-access"</code></li>
+              <li><span class="sev-err">ERROR PRM002</span> .codex/config.toml: <code>approval_policy = "never"</code></li>
+              <li><span class="sev-err">ERROR MCP002</span> .mcp.json: plaintext credential in <code>env.SERVICE_API_KEY</code></li>
+              <li><span class="sev-err">ERROR SEC001</span> AGENTS.md:6:33: hidden <code>U+200B</code> zero-width space</li>
+              <li><span class="sev-warn">WARN  MCP003</span> .mcp.json: unpinned <code>npx -y</code> remote server</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </section>
 
     <section id="workflow">
-      <h2>3-Step Safety Harness for Vibe Coders</h2>
-      <p class="section-lead">Set up stack-accurate context and leak prevention in under 10 seconds.</p>
-      <div class="grid-3">
-        <div class="card">
-          <h3>1. Smart Bootstrap</h3>
-          <p>Detects Next.js, React, Python, Go, or Rust and writes a verified <code>AGENTS.md</code> plus <code>.cursorignore</code> &amp; <code>.claudeignore</code> secret shields.</p>
-          <pre>agentlint init --smart</pre>
-        </div>
-        <div class="card">
-          <h3>2. Local Git Shield</h3>
-          <p>Installs a clean pre-commit hook that blocks leaked API keys, unignored <code>.env</code> files, or hidden Unicode backdoors before <code>git push</code>.</p>
-          <pre>agentlint shield install</pre>
-        </div>
-        <div class="card">
-          <h3>3. Vibe Readiness Doctor</h3>
-          <p>Scores your repo 0–100 across 4 pillars, detects stale <code>package.json</code> scripts, and generates a live README badge.</p>
-          <pre>agentlint doctor . --badge</pre>
-        </div>
+      <div class="container">
+        <h2>Where agentlint fits in daily work</h2>
+        <p class="section-intro">
+          Vibe coding breaks down when agents lose track of real scripts, index <code>.env</code> secrets, or inherit unsafe configs copied from the web. These four moments keep your workspace fast and safe without slowing down prompting.
+        </p>
+
+        <ol class="workflow-list">
+          <li class="workflow-item">
+            <div>
+              <div class="stage-label">01 / STARTING A REPO</div>
+              <h3 class="stage-when">Bootstrap verified context</h3>
+            </div>
+            <div class="stage-detail">
+              <p>Run <code>agentlint init --smart</code> instead of writing <code>AGENTS.md</code> by hand or letting an agent guess project commands.</p>
+              <div class="stage-compare">
+                <div class="stage-box">
+                  <div class="stage-box-title sev-err">Without harness</div>
+                  Agent invents outdated <code>npm run</code> commands and reads local <code>.env</code> secrets during indexing.
+                </div>
+                <div class="stage-box">
+                  <div class="stage-box-title sev-ok">With init --smart</div>
+                  Inspects <code>package.json</code>, <code>pyproject.toml</code>, <code>go.mod</code>, or <code>Cargo.toml</code> and writes accurate <code>AGENTS.md</code> + <code>.gitignore</code> / <code>.cursorignore</code> / <code>.claudeignore</code>.
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <li class="workflow-item">
+            <div>
+              <div class="stage-label">02 / ADDING SKILLS OR MCP</div>
+              <h3 class="stage-when">Inspect third-party files before loading</h3>
+            </div>
+            <div class="stage-detail">
+              <p>Run <code>agentlint check .</code> and <code>agentlint fix . --shield-env</code> after copying a <code>SKILL.md</code>, Cursor rule, or <code>.mcp.json</code>.</p>
+              <div class="stage-compare">
+                <div class="stage-box">
+                  <div class="stage-box-title sev-err">Silent risks</div>
+                  Zero-width or Unicode Tag smuggling (<code>U+E0000..U+E007F</code>), hidden HTML comment directives, or unpinned <code>npx -y</code> packages.
+                </div>
+                <div class="stage-box">
+                  <div class="stage-box-title sev-ok">Automated fix</div>
+                  Flags every unsafe directive, strips hidden Unicode safely with <code>fix</code>, and validates <code>agentskills.io</code> frontmatter.
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <li class="workflow-item">
+            <div>
+              <div class="stage-label">03 / BEFORE GIT PUSH</div>
+              <h3 class="stage-when">Non-intrusive pre-commit shield</h3>
+            </div>
+            <div class="stage-detail">
+              <p>Run <code>agentlint shield install</code> once per repository to catch leaks locally in ~0.2 seconds before commits leave your machine.</p>
+              <div class="stage-compare">
+                <div class="stage-box">
+                  <div class="stage-box-title sev-warn">Noise-free policy</div>
+                  Blocks commits <strong>only on critical ERRORs</strong> (exposed <code>.env</code>, hardcoded keys, hidden Unicode, broken JSON/TOML, dangerous sandbox flags).
+                </div>
+                <div class="stage-box">
+                  <div class="stage-box-title sev-ok">Full user control</div>
+                  Warnings never block commits. Bypass once with <code>git commit --no-verify</code> or remove anytime via <code>agentlint shield uninstall</code>.
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <li class="workflow-item">
+            <div>
+              <div class="stage-label">04 / MULTI-AGENT &amp; CI</div>
+              <h3 class="stage-when">Sync wrappers and run inside chat</h3>
+            </div>
+            <div class="stage-detail">
+              <p>Keep <code>AGENTS.md</code> canonical with <code>agentlint sync</code>, attach <code>agentlint mcp</code> so Codex or Claude can audit on request, and export SARIF 2.1.0 to GitHub Code Scanning.</p>
+            </div>
+          </li>
+        </ol>
       </div>
     </section>
 
     <section id="rules">
-      <h2>30 Built-in Rules Across 9 Categories</h2>
-      <p class="section-lead">Offline static checks tuned for real-world coding agent risks with low false positives.</p>
-      <div class="rule-grid">
-        <div class="card"><div class="badge">SEC001–SEC006</div><h3>Security &amp; Backdoors</h3><p>Zero-width/bidi/Tag Unicode, API keys, hidden HTML directives, prompt injections, <code>curl | sh</code>, personal paths.</p></div>
-        <div class="card"><div class="badge">PRM001–PRM004</div><h3>Sandbox &amp; Permissions</h3><p>Catches <code>danger-full-access</code>, <code>approval_policy = "never"</code>, and Claude <code>bypassPermissions</code> / <code>Bash(*)</code>.</p></div>
-        <div class="card"><div class="badge">VIB001–VIB003</div><h3>Vibe Hygiene</h3><p>Flags unignored <code>.env</code>/keys in Git, AI-unshielded secrets, and stale scripts missing from <code>package.json</code>.</p></div>
-        <div class="card"><div class="badge">MCP001–MCP005</div><h3>MCP &amp; Codex Config</h3><p>JSON/TOML syntax, plaintext credentials in <code>env</code>, unpinned <code>npx -y</code>/<code>uvx</code> packages, insecure <code>http://</code>.</p></div>
-        <div class="card"><div class="badge">SKL001–SKL004</div><h3>Agent Skills Spec</h3><p>Enforces <code>agentskills.io</code> YAML frontmatter, kebab-case names, folder matching, and 1,024-char description limits.</p></div>
-        <div class="card"><div class="badge">CUR · TOK · REF · DRF</div><h3>Context &amp; Anti-Rot</h3><p>Cursor <code>.mdc</code> frontmatter, token budgets, broken local file links, and cross-agent drift syncing.</p></div>
+      <div class="container">
+        <h2>All 31 built-in rules</h2>
+        <p class="section-intro">
+          Search by rule ID, filename, or risk, or expand any row to see when the rule triggers and how to fix it. Disable any rule per line (<code>&lt;!-- agentlint-ignore RULE --&gt;</code>) or project-wide in <code>.agentlint.toml</code>.
+        </p>
+
+        <div class="rules-toolbar">
+          <div class="search-row">
+            <div class="search-field">
+              <label for="rule-search">Search 31 rules</label>
+              <input id="rule-search" type="search" placeholder="Search by ID, file, or risk (e.g. SEC001, .env, npx, sandbox)" />
+            </div>
+            <div id="rule-count" class="rule-count" aria-live="polite">Showing 31 of 31 rules</div>
+          </div>
+
+          <div class="filter-group" role="group" aria-label="Filter by category">
+            <span class="filter-label">Category</span>
+            <button type="button" class="chip-btn" data-cat="all" aria-pressed="true">All (31)</button>
+            <button type="button" class="chip-btn" data-cat="security" aria-pressed="false">Security (6)</button>
+            <button type="button" class="chip-btn" data-cat="mcp" aria-pressed="false">MCP (5)</button>
+            <button type="button" class="chip-btn" data-cat="permissions" aria-pressed="false">Permissions (4)</button>
+            <button type="button" class="chip-btn" data-cat="skills" aria-pressed="false">Skills (4)</button>
+            <button type="button" class="chip-btn" data-cat="tokens" aria-pressed="false">Tokens (4)</button>
+            <button type="button" class="chip-btn" data-cat="vibe" aria-pressed="false">Vibe (3)</button>
+            <button type="button" class="chip-btn" data-cat="cursor" aria-pressed="false">Cursor (2)</button>
+            <button type="button" class="chip-btn" data-cat="drift" aria-pressed="false">Drift (2)</button>
+            <button type="button" class="chip-btn" data-cat="references" aria-pressed="false">References (1)</button>
+          </div>
+
+          <div class="filter-group" role="group" aria-label="Filter by severity">
+            <span class="filter-label">Severity</span>
+            <button type="button" class="chip-btn" data-sev="all" aria-pressed="true">All (31)</button>
+            <button type="button" class="chip-btn" data-sev="error" aria-pressed="false">Error (14)</button>
+            <button type="button" class="chip-btn" data-sev="warning" aria-pressed="false">Warning (14)</button>
+            <button type="button" class="chip-btn" data-sev="info" aria-pressed="false">Info (3)</button>
+          </div>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="rules-table-caption" class="table-wrapper">
+          <table class="rules-table">
+            <caption id="rules-table-caption" class="sr-only">Complete catalog of 31 agentlint rules with severity, category, and remediation guidance</caption>
+            <thead>
+              <tr>
+                <th scope="col">Rule</th>
+                <th scope="col">Severity</th>
+                <th scope="col">Category</th>
+                <th scope="col">What it checks &amp; how to fix</th>
+              </tr>
+            </thead>
+            <tbody id="rules-tbody"></tbody>
+          </table>
+        </div>
+
+        <div id="rules-empty" class="empty-state" hidden>
+          <p id="rules-empty-msg">No rules matched your active filters.</p>
+          <button type="button" id="reset-filters" class="btn-control">Reset filters</button>
+        </div>
       </div>
     </section>
 
-    <section id="mcp">
-      <h2>Native MCP Server (5 Built-in Tools)</h2>
-      <p class="section-lead">Connect <code>agentlint mcp</code> to OpenAI Codex, Claude Code, or Cursor so your agent can self-audit before every commit.</p>
-      <div class="grid-3">
-        <div class="card">
-          <h3>OpenAI Codex (<code>.codex/config.toml</code>)</h3>
-          <pre>[mcp_servers.agentlint]
+    <section id="vs-filters">
+      <div class="container">
+        <h2>How agentlint differs from built-in AI safety filters</h2>
+        <p class="section-intro">
+          Cloud safety filters on OpenAI, Anthropic, or Google servers moderate chat prompts in transit. They do not audit the files sitting inside your repository.
+        </p>
+
+        <div class="compare-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th scope="col">Capability</th>
+                <th scope="col">Cloud AI safety filters</th>
+                <th scope="col">agentlint</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Execution location</th>
+                <td>Provider server during inference</td>
+                <td>Local machine and GitHub CI before commit or agent load</td>
+              </tr>
+              <tr>
+                <th scope="row">Stops .env and key leaks on git push</th>
+                <td>No</td>
+                <td>Yes (<code>VIB001</code>, <code>VIB002</code>, <code>SEC002</code>, <code>MCP002</code>, <code>shield</code>)</td>
+              </tr>
+              <tr>
+                <th scope="row">Detects hidden Unicode backdoors</th>
+                <td>No</td>
+                <td>Yes (<code>SEC001</code>, <code>SEC003</code>, auto-clean with <code>fix</code>)</td>
+              </tr>
+              <tr>
+                <th scope="row">Catches unsafe repo sandbox overrides</th>
+                <td>No</td>
+                <td>Yes (<code>PRM001</code>, <code>PRM002</code>, <code>PRM003</code>)</td>
+              </tr>
+              <tr>
+                <th scope="row">Checks AGENTS.md drift &amp; token bloat</th>
+                <td>No</td>
+                <td>Yes (<code>REF001</code>, <code>VIB003</code>, <code>TOK001-004</code>, <code>DRF001-002</code>)</td>
+              </tr>
+              <tr>
+                <th scope="row">Vendor scope</th>
+                <td>Single provider only</td>
+                <td>Codex, Claude Code, Cursor, Copilot, and Gemini in one run</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="answer-grid">
+          <div class="answer-box">
+            <h3>Not a SKILL.md prompt</h3>
+            <p><code>agentlint</code> is deterministic Python static analysis (like ESLint or Ruff), not prompt text. Run it directly from your CLI, in CI, or expose its 5 tools to agents via <code>agentlint mcp</code>.</p>
+          </div>
+          <div class="answer-box">
+            <h3>100% offline, secrets masked</h3>
+            <p>Zero runtime dependencies, zero network libraries (<code>urllib.request</code>, <code>socket</code>, telemetry are absent by design), zero subprocess calls. Detected secrets are always masked in reports.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="integrations">
+      <div class="container">
+        <h2>Connect to your tools</h2>
+        <p class="section-intro">
+          Use the same 31 rules across your terminal, AI coding assistant, local Git hooks, and GitHub Security tab.
+        </p>
+
+        <div class="tabs">
+          <div role="tablist" aria-label="Integration configurations" class="tablist">
+            <button type="button" role="tab" id="tab-codex" aria-selected="true" tabindex="0">Codex TOML</button>
+            <button type="button" role="tab" id="tab-claude" aria-selected="false" tabindex="-1">Claude &amp; Cursor MCP</button>
+            <button type="button" role="tab" id="tab-ci" aria-selected="false" tabindex="-1">GitHub Actions &amp; SARIF</button>
+            <button type="button" role="tab" id="tab-precommit" aria-selected="false" tabindex="-1">Pre-commit</button>
+          </div>
+
+          <div class="tab-panels">
+            <div role="tabpanel" id="panel-codex" aria-labelledby="tab-codex" tabindex="0">
+              <div class="panel-body">
+                <div class="panel-head">
+                  <h3>Add to <code>.codex/config.toml</code></h3>
+                  <button type="button" class="btn-control copy-btn" data-copy-target="code-codex">Copy</button>
+                </div>
+                <pre id="code-codex">[mcp_servers.agentlint]
 command = "agentlint"
 args = ["mcp"]</pre>
-        </div>
-        <div class="card">
-          <h3>Claude Code / Cursor (<code>.mcp.json</code>)</h3>
-          <pre>{
+                <p class="panel-note">Exposes 5 tools to OpenAI Codex: <code>agentlint_doctor</code>, <code>agentlint_check</code>, <code>agentlint_init_preview</code>, <code>agentlint_stats</code>, and <code>agentlint_explain_rule</code>.</p>
+              </div>
+            </div>
+
+            <div role="tabpanel" id="panel-claude" aria-labelledby="tab-claude" hidden="until-found">
+              <div class="panel-body">
+                <div class="panel-head">
+                  <h3>Add to <code>.mcp.json</code> (Claude Code or Cursor)</h3>
+                  <button type="button" class="btn-control copy-btn" data-copy-target="code-claude">Copy</button>
+                </div>
+                <pre id="code-claude">{
   "mcpServers": {
     "agentlint": {
       "command": "agentlint",
@@ -226,37 +1286,348 @@ args = ["mcp"]</pre>
     }
   }
 }</pre>
-        </div>
-        <div class="card">
-          <h3>Exposed MCP Tools</h3>
-          <p><code>agentlint_doctor</code>, <code>agentlint_check</code>, <code>agentlint_init_preview</code>, <code>agentlint_stats</code>, and <code>agentlint_explain_rule</code>.</p>
+                <p class="panel-note">Lets Claude Code or Cursor call real Python checks directly from chat instead of guessing file safety.</p>
+              </div>
+            </div>
+
+            <div role="tabpanel" id="panel-ci" aria-labelledby="tab-ci" hidden="until-found">
+              <div class="panel-body">
+                <div class="panel-head">
+                  <h3>GitHub Actions &amp; Code Scanning SARIF 2.1.0</h3>
+                  <button type="button" class="btn-control copy-btn" data-copy-target="code-ci">Copy</button>
+                </div>
+                <pre id="code-ci">- name: Audit AI agent configs
+  uses: srawong1960-cloud/agentlint@v0.3.0
+  with:
+    path: "."
+    format: "sarif"
+    fail-on: "error"
+    output-file: "agentlint.sarif"
+
+- name: Check Vibe Readiness score
+  run: agentlint doctor . --fail-under 90</pre>
+                <p class="panel-note">Upload <code>agentlint.sarif</code> with <code>github/codeql-action/upload-sarif@v3</code> to view findings in your repository Security tab.</p>
+              </div>
+            </div>
+
+            <div role="tabpanel" id="panel-precommit" aria-labelledby="tab-precommit" hidden="until-found">
+              <div class="panel-body">
+                <div class="panel-head">
+                  <h3>Local Git Shield or <code>.pre-commit-config.yaml</code></h3>
+                  <button type="button" class="btn-control copy-btn" data-copy-target="code-precommit">Copy</button>
+                </div>
+                <pre id="code-precommit"># Option A: built-in 1-command hook (no pre-commit framework required)
+agentlint shield install
+
+# Option B: .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/srawong1960-cloud/agentlint
+    rev: v0.3.0
+    hooks:
+      - id: agentlint</pre>
+                <p class="panel-note">Option A installs a POSIX hook in <code>.git/hooks/pre-commit</code> without disturbing custom user hooks.</p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
+  </main>
 
-    <section id="faq">
-      <h2>FAQ &amp; Common Misconceptions</h2>
-      <p class="section-lead">How <code>agentlint</code> differs from provider AI filters and why it never gets in your way.</p>
-      <div class="grid-3">
-        <div class="card">
-          <h3>Not a Cloud AI Content Filter</h3>
-          <p>Provider filters moderate chat outputs in the cloud. <code>agentlint</code> is a local linter (like ESLint/Ruff) that audits your repo's <code>AGENTS.md</code>, <code>.codex/config.toml</code>, <code>.mcp.json</code>, and <code>.env</code> shields before secrets leak or agents misbehave.</p>
-        </div>
-        <div class="card">
-          <h3>Zero Friction for Vibe Coders</h3>
-          <p>Runs in ~0.2s and only blocks critical <code>ERROR</code>s on commit (leaked keys, unignored <code>.env</code>, hidden Unicode, broken configs). Warnings never block you, and you can bypass with <code>--no-verify</code> or run <code>agentlint shield uninstall</code> anytime.</p>
-        </div>
-        <div class="card">
-          <h3>100% Offline &amp; Deterministic</h3>
-          <p>Pure Python stdlib—not a prompt or <code>SKILL.md</code>. Zero network requests, zero telemetry, zero subprocesses. Detected secrets are masked and never leave your machine.</p>
-        </div>
-      </div>
-    </section>
+  <footer class="container site-footer">
+    <span>MIT License. Built for OpenAI Codex, Claude Code, Cursor, Copilot, and Gemini workflows.</span>
+    <div class="footer-links">
+      <a href="https://github.com/srawong1960-cloud/agentlint">Repository</a>
+      <a href="https://github.com/srawong1960-cloud/agentlint/blob/main/docs/rules.md">Rules Markdown</a>
+      <a href="https://github.com/srawong1960-cloud/agentlint/blob/main/SECURITY.md">Security Policy</a>
+      <a href="https://github.com/srawong1960-cloud/agentlint/issues">Issues</a>
+    </div>
+  </footer>
 
-    <footer>
-      MIT Licensed · Built for the Open-Source &amp; Vibe-Coding Community ·
-      <a href="https://github.com/srawong1960-cloud/agentlint">srawong1960-cloud/agentlint</a>
-    </footer>
-  </div>
+  <script>
+    (function () {
+      "use strict";
+
+      var RULES_DATA = [
+        { id: "SEC001", name: "hidden-unicode", sev: "error", cat: "security", summary: "Hidden, zero-width, or bidirectional Unicode character detected.", detail: "Invisible characters (U+200B, U+202E Trojan Source, or Unicode Tags U+E0000..U+E007F) hide malicious instructions from human reviewers while agents still parse them.", fix: "Run `agentlint fix .` to strip invisible Unicode characters safely." },
+        { id: "SEC002", name: "hardcoded-secret", sev: "error", cat: "security", summary: "Hardcoded API key, access token, or private key detected.", detail: "Agent instruction files are committed to git and sent verbatim to LLM providers. Flags OpenAI, Anthropic, GitHub, Google, AWS, Slack, Stripe, and PEM private key headers while skipping obvious placeholders.", fix: "Rotate the credential if real and replace it with an environment variable." },
+        { id: "SEC003", name: "suspicious-hidden-comment", sev: "error", cat: "security", summary: "HTML comment contains suspicious agent override or exfiltration directive.", detail: "Markdown renderers hide `<!-- ... -->` comments from human readers, making them a common hiding spot for prompt injections.", fix: "Inspect and remove hidden directives inside HTML comments." },
+        { id: "SEC004", name: "prompt-injection-pattern", sev: "warning", cat: "security", summary: "Instruction text contains a prompt-injection or safety-bypass phrase.", detail: "Flags phrases telling agents to ignore prior instructions, conceal actions from users, or exfiltrate `.env`/SSH keys outside fenced code blocks.", fix: "Remove the phrase or suppress intentional docs with `<!-- agentlint-ignore SEC004 -->`." },
+        { id: "SEC005", name: "unsafe-remote-exec", sev: "warning", cat: "security", summary: "Unsafe remote script execution pipe (e.g., curl | sh).", detail: "Piping unverified remote URLs straight into `sh`/`bash` or PowerShell `iex (irm ...)` inside instructions causes agents to run untrusted remote code.", fix: "Use pinned package manager installs or verify checksums before execution." },
+        { id: "SEC006", name: "hardcoded-personal-path", sev: "warning", cat: "security", summary: "Hardcoded personal/machine-specific absolute filesystem path.", detail: "Paths like `/Users/<name>/...`, `/home/<name>/...`, or `C:\\Users\\<name>\\...` leak usernames and fail on teammates' machines or CI.", fix: "Replace with repository-relative paths or `$HOME`." },
+
+        { id: "PRM001", name: "codex-danger-full-access", sev: "error", cat: "permissions", summary: "Codex config sets sandbox_mode to 'danger-full-access'.", detail: "Checks `.codex/config.toml` (including `[profiles.*]`) for settings that disable filesystem and network isolation for anyone opening the repo.", fix: "Change `sandbox_mode` to `workspace-write` or `read-only`." },
+        { id: "PRM002", name: "codex-approval-never", sev: "error", cat: "permissions", summary: "Codex config sets approval_policy to 'never'.", detail: "Checks `.codex/config.toml` (including `[profiles.*]`) for settings that strip human confirmation gates before shell or MCP execution.", fix: "Set `approval_policy` to `on-request` or `untrusted`." },
+        { id: "PRM003", name: "claude-overpermissive-settings", sev: "error", cat: "permissions", summary: "Claude Code settings bypass permission checks or allow wildcard shell execution.", detail: "Inspects `.claude/settings.json` for `bypassPermissions`, `dontAsk`, or wildcards like `*`, `Bash(*)`, `Bash(rm ...)`, `Bash(sudo ...)`, `Bash(curl ...)`.", fix: "Scope `permissions.allow` narrowly (for example `Bash(pytest)` or `Bash(npm test)`)." },
+        { id: "PRM004", name: "invalid-claude-settings", sev: "error", cat: "permissions", summary: "Claude Code settings file contains invalid JSON syntax.", detail: "Malformed JSON in `.claude/settings.json` prevents Claude Code from applying project permission guardrails.", fix: "Fix JSON syntax errors at the reported line and column." },
+
+        { id: "VIB001", name: "unignored-sensitive-file", sev: "error", cat: "vibe", summary: "Sensitive .env or private key file is not excluded by .gitignore.", detail: "Detects `.env`, `.env.*` (excluding safe templates like `.env.example`), `*.pem`, `*.key`, `id_rsa`, `id_ed25519`, `.npmrc`, and `.pypirc` not covered by `.gitignore`.", fix: "Run `agentlint fix --shield-env` to append `.gitignore` protection." },
+        { id: "VIB002", name: "ai-unshielded-secrets", sev: "warning", cat: "vibe", summary: "Sensitive .env or key files are not shielded by .cursorignore or .claudeignore.", detail: "Even when ignored by Git, AI assistants index workspace files unless blocked by `.cursorignore` or `.claudeignore`.", fix: "Run `agentlint fix --shield-env` or `agentlint init --smart`." },
+        { id: "VIB003", name: "package-script-drift", sev: "warning", cat: "vibe", summary: "Instruction file references an npm/pnpm/yarn/bun script missing from package.json.", detail: "Prevents context rot by checking `npm run`, `pnpm run`, `yarn`, and `bun run` commands in root instruction files against actual `package.json` scripts.", fix: "Update the command in `AGENTS.md` or add the missing script to `package.json`." },
+
+        { id: "MCP001", name: "invalid-config-syntax", sev: "error", cat: "mcp", summary: "MCP or Codex configuration file has invalid JSON/TOML syntax.", detail: "Validates `mcp.json`, `.mcp.json`, `.vscode/mcp.json`, `.cursor/mcp.json`, and `.codex/config.toml` before clients fail silently.", fix: "Fix the reported JSON or TOML syntax error." },
+        { id: "MCP002", name: "mcp-plaintext-secret", sev: "error", cat: "mcp", summary: "Plaintext credential detected inside MCP/Codex environment configuration.", detail: "Inspects `env` blocks in MCP server definitions for literal secret values under sensitive key names (`API_KEY`, `SECRET`, `TOKEN`, `PASSWORD`).", fix: "Replace the literal value with `${ENV_VAR}`." },
+        { id: "MCP003", name: "mcp-unpinned-package", sev: "warning", cat: "mcp", summary: "MCP server executes an unpinned remote package (e.g., npx -y without version).", detail: "Running unpinned packages via `npx`, `bunx`, `pnpx`, `uvx`, or `pipx` pulls mutable upstream releases on every run.", fix: "Pin an explicit package version (for example `pkg@1.2.3`)." },
+        { id: "MCP004", name: "mcp-missing-entrypoint", sev: "error", cat: "mcp", summary: "MCP server definition is missing both 'command' and 'url'.", detail: "Every MCP server entry must specify either a stdio `command` or a remote `url`.", fix: "Add a valid `command` or `url` field to the server entry." },
+        { id: "MCP005", name: "mcp-insecure-http", sev: "warning", cat: "mcp", summary: "Remote MCP server uses unencrypted HTTP instead of HTTPS.", detail: "Allows `http://localhost` and `127.0.0.1` for local development, while flagging unencrypted `http://` for remote MCP hosts.", fix: "Switch remote MCP endpoints to `https://`." },
+
+        { id: "SKL001", name: "skill-missing-frontmatter", sev: "error", cat: "skills", summary: "SKILL.md is missing valid YAML frontmatter starting on line 1.", detail: "Per the Agent Skills specification (agentskills.io), `SKILL.md` must begin on line 1 with `---` YAML delimiters.", fix: "Add `---` YAML frontmatter with `name` and `description` at line 1." },
+        { id: "SKL002", name: "skill-missing-required-fields", sev: "error", cat: "skills", summary: "SKILL.md frontmatter is missing required 'name' or 'description' field.", detail: "Coding agents index `name` and `description` at session startup to decide when to load a skill.", fix: "Populate both `name` and `description` in the frontmatter." },
+        { id: "SKL003", name: "skill-invalid-name", sev: "warning", cat: "skills", summary: "SKILL.md 'name' violates Agent Skills naming rules or parent directory match.", detail: "Enforces 1 to 64 chars of `[a-z0-9-]`, no leading/trailing/double hyphens, and matching parent directory name.", fix: "Use lowercase kebab-case matching the parent folder name." },
+        { id: "SKL004", name: "skill-description-too-long", sev: "warning", cat: "skills", summary: "SKILL.md 'description' exceeds the 1,024-character specification limit.", detail: "Oversized skill descriptions bloat the startup prompt loaded into every coding session.", fix: "Keep `description` at or under 1,024 characters." },
+
+        { id: "CUR001", name: "cursor-mdc-missing-frontmatter", sev: "warning", cat: "cursor", summary: "Cursor .mdc rule file is missing YAML frontmatter (description/globs/alwaysApply).", detail: "Cursor uses `.cursor/rules/*.mdc` frontmatter (`description`, `globs`, `alwaysApply`) to decide when to attach a rule.", fix: "Add YAML frontmatter at line 1 of the `.mdc` file." },
+        { id: "CUR002", name: "cursor-always-apply-bloat", sev: "info", cat: "cursor", summary: "Large Cursor .mdc rule uses alwaysApply: true.", detail: "Flags rules with `alwaysApply: true` that exceed `max_always_apply_rule_tokens` (default 800 tokens), which inject into every chat turn.", fix: "Scope the rule using `globs` or `description` instead of `alwaysApply: true`." },
+
+        { id: "TOK001", name: "token-budget-warning", sev: "warning", cat: "tokens", summary: "Instruction file exceeds recommended token budget.", detail: "Always-loaded instruction files above `max_file_tokens_warn` (default 2,500 tokens) consume context window on every turn.", fix: "Move deep reference docs out of `AGENTS.md` into linked files." },
+        { id: "TOK002", name: "token-budget-exceeded", sev: "error", cat: "tokens", summary: "Instruction file critically exceeds maximum token budget.", detail: "Files exceeding `max_file_tokens_error` (default 6,000 tokens) sharply increase cost and degrade instruction adherence.", fix: "Split into modular docs or on-demand `SKILL.md` skills." },
+        { id: "TOK003", name: "empty-instruction-file", sev: "info", cat: "tokens", summary: "Instruction file is empty or contains almost no content.", detail: "Files with fewer than 10 words add workspace noise without guiding agents.", fix: "Add concrete project commands or remove the empty file." },
+        { id: "TOK004", name: "workspace-token-bloat", sev: "warning", cat: "tokens", summary: "Combined workspace agent instructions exceed recommended total token budget.", detail: "Triggers when total tokens across 2 or more instruction files exceed `max_total_tokens_warn` (default 8,000 tokens).", fix: "Deduplicate overlapping rules across `AGENTS.md` and tool-specific files." },
+
+        { id: "REF001", name: "broken-local-reference", sev: "warning", cat: "references", summary: "Referenced local file or directory does not exist in the repository.", detail: "Checks backticked file paths and Markdown links outside fenced code blocks to catch stale documentation after refactors.", fix: "Update the path to match the current repo layout or remove the stale link." },
+
+        { id: "DRF001", name: "multi-agent-config-drift", sev: "info", cat: "drift", summary: "Multiple root agent instruction files exist without a shared reference.", detail: "Maintaining unlinked copies of `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, and `.cursorrules` causes agents to follow conflicting rules.", fix: "Run `agentlint sync .` to link wrappers back to `AGENTS.md`." },
+        { id: "DRF002", name: "diverged-instruction-files", sev: "warning", cat: "drift", summary: "Sibling root instruction files have significantly diverged in size and content.", detail: "Fires when unlinked root instruction files differ by >= 2.5x and >= 300 characters.", fix: "Consolidate shared rules in `AGENTS.md` and run `agentlint sync .`." }
+      ];
+
+      /* Theme Toggle (modern-web-guidance: meta[name="color-scheme"] + localStorage + storage sync) */
+      var metaScheme = document.querySelector('meta[name="color-scheme"]');
+      var themeBtn = document.getElementById("theme-toggle");
+
+      function getActiveTheme() {
+        return metaScheme && metaScheme.content === "light" ? "light" : "dark";
+      }
+
+      function syncThemeButton() {
+        var current = getActiveTheme();
+        var isLight = current === "light";
+        themeBtn.textContent = isLight ? "Dark mode" : "Light mode";
+        themeBtn.setAttribute("aria-pressed", String(isLight));
+      }
+
+      themeBtn.addEventListener("click", function () {
+        var next = getActiveTheme() === "light" ? "dark" : "light";
+        if (metaScheme) metaScheme.content = next;
+        try { localStorage.setItem("agentlint-theme", next); } catch (e) {}
+        syncThemeButton();
+      });
+
+      window.addEventListener("storage", function (ev) {
+        if (ev.key === "agentlint-theme" && (ev.newValue === "light" || ev.newValue === "dark")) {
+          if (metaScheme) metaScheme.content = ev.newValue;
+          syncThemeButton();
+        }
+      });
+      syncThemeButton();
+
+      /* Mobile Navigation Drawer */
+      var menuBtn = document.getElementById("menu-toggle");
+      var primaryNav = document.getElementById("primary-nav");
+
+      function closeMenu(returnFocus) {
+        primaryNav.classList.remove("is-open");
+        menuBtn.setAttribute("aria-expanded", "false");
+        if (returnFocus) menuBtn.focus();
+      }
+
+      menuBtn.addEventListener("click", function () {
+        var open = primaryNav.classList.toggle("is-open");
+        menuBtn.setAttribute("aria-expanded", String(open));
+      });
+
+      primaryNav.addEventListener("click", function (ev) {
+        if (ev.target.tagName === "A" && window.innerWidth <= 820) {
+          closeMenu(false);
+        }
+      });
+
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape" && primaryNav.classList.contains("is-open")) {
+          closeMenu(true);
+        }
+      });
+
+      /* Copy buttons */
+      var copyStatus = document.getElementById("copy-status");
+      document.querySelectorAll("[data-copy-target]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var targetEl = document.getElementById(btn.getAttribute("data-copy-target"));
+          if (!targetEl) return;
+          var text = targetEl.textContent.trim();
+          var orig = btn.textContent;
+
+          function showCopied() {
+            btn.textContent = "Copied";
+            if (copyStatus) copyStatus.textContent = "Copied to clipboard";
+            setTimeout(function () { btn.textContent = orig; }, 1600);
+          }
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(showCopied, function () {
+              showCopied();
+            });
+          } else {
+            showCopied();
+          }
+        });
+      });
+
+      /* 31-Rule Interactive Table & Filters */
+      var tbody = document.getElementById("rules-tbody");
+      var searchInput = document.getElementById("rule-search");
+      var countEl = document.getElementById("rule-count");
+      var emptyEl = document.getElementById("rules-empty");
+      var emptyMsg = document.getElementById("rules-empty-msg");
+      var resetBtn = document.getElementById("reset-filters");
+      var catBtns = Array.prototype.slice.call(document.querySelectorAll("[data-cat]"));
+      var sevBtns = Array.prototype.slice.call(document.querySelectorAll("[data-sev]"));
+
+      var state = { cat: "all", sev: "all", q: "" };
+
+      function sevClass(sev) {
+        if (sev === "error") return "sev-err";
+        if (sev === "warning") return "sev-warn";
+        return "sev-info";
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatInlineCode(str) {
+        return escapeHtml(str).replace(/`([^`]+)`/g, "<code>$1</code>");
+      }
+
+      function renderRules() {
+        var q = state.q.trim().toLowerCase();
+        var matched = RULES_DATA.filter(function (r) {
+          if (state.cat !== "all" && r.cat !== state.cat) return false;
+          if (state.sev !== "all" && r.sev !== state.sev) return false;
+          if (q) {
+            var hay = (r.id + " " + r.name + " " + r.cat + " " + r.summary + " " + r.detail + " " + r.fix).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        tbody.innerHTML = matched.map(function (r) {
+          return (
+            "<tr>" +
+              '<th scope="row">' + escapeHtml(r.id) + '<span class="rule-name">' + escapeHtml(r.name) + "</span></th>" +
+              '<td><span class="sev-tag ' + sevClass(r.sev) + '">' + escapeHtml(r.sev) + "</span></td>" +
+              "<td>" + escapeHtml(r.cat) + "</td>" +
+              "<td>" +
+                '<p class="rule-summary">' + escapeHtml(r.summary) + "</p>" +
+                '<details class="rule-details">' +
+                  "<summary>Details &amp; fix</summary>" +
+                  '<div class="rule-details-body">' +
+                    "<p>" + formatInlineCode(r.detail) + "</p>" +
+                    "<p><strong>Fix:</strong> " + formatInlineCode(r.fix) + "</p>" +
+                  "</div>" +
+                "</details>" +
+              "</td>" +
+            "</tr>"
+          );
+        }).join("");
+
+        countEl.textContent = "Showing " + matched.length + " of " + RULES_DATA.length + " rules";
+        var isEmpty = matched.length === 0;
+        emptyEl.hidden = !isEmpty;
+        if (isEmpty) {
+          emptyMsg.textContent = 'No rules matched category "' + state.cat + '", severity "' + state.sev + '"' + (q ? ', query "' + state.q + '"' : "") + ".";
+        }
+      }
+
+      catBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.cat = btn.getAttribute("data-cat");
+          catBtns.forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
+          renderRules();
+        });
+      });
+
+      sevBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.sev = btn.getAttribute("data-sev");
+          sevBtns.forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
+          renderRules();
+        });
+      });
+
+      searchInput.addEventListener("input", function () {
+        state.q = searchInput.value;
+        renderRules();
+      });
+
+      resetBtn.addEventListener("click", function () {
+        state = { cat: "all", sev: "all", q: "" };
+        searchInput.value = "";
+        catBtns.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-cat") === "all")); });
+        sevBtns.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-sev") === "all")); });
+        renderRules();
+        searchInput.focus();
+      });
+
+      renderRules();
+
+      /* Accessible ARIA Tabs (roving tabindex + arrow keys + hidden="until-found" + beforematch) */
+      var tablist = document.querySelector('[role="tablist"]');
+      var tabs = Array.prototype.slice.call(tablist.querySelectorAll('[role="tab"]'));
+      var panels = tabs.map(function (t) {
+        return document.getElementById("panel-" + t.id.replace("tab-", ""));
+      });
+
+      function selectTab(index, moveFocus) {
+        tabs.forEach(function (tab, i) {
+          var active = i === index;
+          tab.setAttribute("aria-selected", String(active));
+          tab.setAttribute("tabindex", active ? "0" : "-1");
+          var panel = panels[i];
+          if (panel) {
+            if (active) {
+              panel.removeAttribute("hidden");
+              panel.setAttribute("tabindex", "0");
+            } else {
+              panel.setAttribute("hidden", "until-found");
+              panel.removeAttribute("tabindex");
+            }
+          }
+        });
+        if (moveFocus) {
+          tabs[index].focus();
+          tabs[index].scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
+      }
+
+      tabs.forEach(function (tab, idx) {
+        tab.addEventListener("click", function () {
+          selectTab(idx, false);
+        });
+        tab.addEventListener("keydown", function (ev) {
+          var next = null;
+          if (ev.key === "ArrowRight") next = (idx + 1) % tabs.length;
+          else if (ev.key === "ArrowLeft") next = (idx - 1 + tabs.length) % tabs.length;
+          else if (ev.key === "Home") next = 0;
+          else if (ev.key === "End") next = tabs.length - 1;
+          if (next !== null) {
+            ev.preventDefault();
+            selectTab(next, true);
+          }
+        });
+      });
+
+      panels.forEach(function (panel, idx) {
+        if (panel) {
+          panel.addEventListener("beforematch", function () {
+            selectTab(idx, false);
+          });
+        }
+      });
+    })();
+  </script>
 </body>
 </html>

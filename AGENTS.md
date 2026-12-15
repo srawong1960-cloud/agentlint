@@ -15,7 +15,7 @@
 ## Architecture
 
 - `src/agentlint/models.py`: Core dataclasses (`Finding`, `Severity`, `FileKind`, `Rule`, `ScanResult`, `ScanConfig`).
-- `src/agentlint/rules.py`: Canonical registry of all 30 built-in rules.
+- `src/agentlint/rules.py`: Canonical registry of all 31 built-in rules.
 - `src/agentlint/discovery.py`: Repository walker discovering instructions, skills, Cursor rules, Claude settings, Codex TOML, and MCP configs.
 - `src/agentlint/analyzers/`: Modular analyzers (`security.py`, `frontmatter.py`, `permissions.py`, `tokens.py`, `references.py`, `mcp.py`, `drift.py`, `vibe.py`).
 - `src/agentlint/doctor.py`: 4-pillar 0–100 Vibe Readiness Doctor scorecard and badge generator.

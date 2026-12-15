@@ -1,6 +1,6 @@
 # `agentlint` Rules Reference
 
-`agentlint` ships with **30 built-in rules** grouped into 9 categories. Run `agentlint rules <RULE_ID>` in your terminal to inspect any rule's details at any time.
+`agentlint` ships with **31 built-in rules** grouped into 9 categories. Run `agentlint rules <RULE_ID>` in your terminal to inspect any rule's details at any time.
 
 ## Security (`SEC`)
 
@@ -30,7 +30,7 @@ Validates `SKILL.md` files against the open [Agent Skills specification](https:/
 | --- | --- | --- | --- |
 | `SKL001` | `error` | `skill-missing-frontmatter` | Flags `SKILL.md` missing a valid YAML frontmatter block starting on line 1 (`---`). |
 | `SKL002` | `error` | `skill-missing-required-fields` | Flags missing required `name` or `description` frontmatter field. |
-| `SKL003` | `warning` | `skill-invalid-name` | Flags `name` violating `[a-z0-9-]` / 1–64 char constraints or not matching parent folder name. |
+| `SKL003` | `warning` | `skill-invalid-name` | Flags `name` violating `[a-z0-9-]` / 1 to 64 char constraints or not matching parent folder name. |
 | `SKL004` | `warning` | `skill-description-too-long` | Flags `description` exceeding the 1,024-character limit. |
 
 ## Cursor `.mdc` Rules (`CUR`)
