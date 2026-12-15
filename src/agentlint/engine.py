@@ -16,6 +16,7 @@ from agentlint.analyzers.tokens import (
     analyze_workspace_tokens,
     compute_stats,
 )
+from agentlint.analyzers.vibe import analyze_vibe_workspace
 from agentlint.config import load_config
 from agentlint.discovery import discover_files
 from agentlint.models import Finding, ScanConfig, ScanResult
@@ -72,6 +73,10 @@ def scan_path(
     workspace_findings: list[Finding] = []
     workspace_findings.extend(analyze_workspace_tokens(result.stats, config))
     workspace_findings.extend(analyze_drift(discovered, contents))
+    if not resolved.is_file():
+        workspace_findings.extend(
+            analyze_vibe_workspace(repo_root, discovered, contents, config)
+        )
 
     for finding in workspace_findings:
         if _rule_enabled(finding.rule_id, config):

@@ -1,4 +1,4 @@
-"""Canonical rule registry for agentlint (27 built-in rules)."""
+"""Canonical rule registry for agentlint (30 built-in rules)."""
 
 from __future__ import annotations
 
@@ -330,6 +330,43 @@ RULES: dict[str, Rule] = {
             "When AGENTS.md and CLAUDE.md (or .cursorrules) contain different "
             "instructions without linking to each other, different coding agents "
             "will follow conflicting rules."
+        ),
+    ),
+    # --- Vibe-Coding Hygiene (VIB001-VIB003) ---
+    "VIB001": Rule(
+        rule_id="VIB001",
+        name="unignored-sensitive-file",
+        category="vibe",
+        default_severity=Severity.ERROR,
+        summary="Sensitive .env or private key file is not excluded by .gitignore.",
+        help_text=(
+            "Local .env files, private keys (*.pem, *.key, id_rsa, id_ed25519), or "
+            "package auth configs (.npmrc, .pypirc) are present without matching "
+            "rules in .gitignore, risking accidental credential leaks on `git push`."
+        ),
+    ),
+    "VIB002": Rule(
+        rule_id="VIB002",
+        name="ai-unshielded-secrets",
+        category="vibe",
+        default_severity=Severity.WARNING,
+        summary="Sensitive .env or key files are not shielded by .cursorignore or .claudeignore.",
+        help_text=(
+            "Even when ignored by Git, AI coding assistants index workspace files "
+            "unless blocked by `.cursorignore` or `.claudeignore`. Run `agentlint fix "
+            "--shield-env` or `agentlint init --smart` to protect secrets."
+        ),
+    ),
+    "VIB003": Rule(
+        rule_id="VIB003",
+        name="package-script-drift",
+        category="vibe",
+        default_severity=Severity.WARNING,
+        summary="Instruction file references an npm/pnpm/yarn/bun script missing from package.json.",
+        help_text=(
+            "Outdated script commands in AGENTS.md/CLAUDE.md cause coding agents to "
+            "fail verification steps and waste turns. Update the instruction or "
+            "restore the script in package.json."
         ),
     ),
 }
