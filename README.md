@@ -5,9 +5,30 @@
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#features)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**Fast, zero-dependency linter, security auditor, auto-fixer, and MCP server for AI coding agent configs.**
+**Fast, zero-dependency Vibe Doctor, security auditor, auto-fixer, and MCP server for AI coding agent configs.**
 
-`agentlint` audits `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `SKILL.md`, `.cursorrules`, `.cursor/rules/*.mdc`, `.github/copilot-instructions.md`, `.github/instructions/*.instructions.md`, `.codex/config.toml`, `.claude/settings.json`, and `mcp.json` / `.mcp.json` — catching **Rules File Backdoor** attacks, dangerous sandbox bypasses, leaked credentials, broken skill specs, stale file paths, and context bloat before they hit your coding agents.
+`agentlint` audits `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `SKILL.md`, `.cursorrules`, `.cursor/rules/*.mdc`, `.github/copilot-instructions.md`, `.github/instructions/*.instructions.md`, `.codex/config.toml`, `.claude/settings.json`, and `mcp.json` / `.mcp.json` — catching **Rules File Backdoor** attacks, dangerous sandbox bypasses, exposed `.env` files, broken skill specs, stale `package.json` scripts, and context rot before they hit your coding agents.
+
+<p align="center">
+  <img src="docs/assets/demo-doctor.svg" alt="agentlint doctor demo" width="840" />
+</p>
+
+---
+
+## Built for Vibe Coders (3-Step Setup)
+
+Turn any repo into an AI-safe workspace in 10 seconds—100% offline, zero API keys, zero dependencies:
+
+```bash
+# 1. Auto-detect your stack (Next.js, Python, Go, Rust) -> generate AGENTS.md + .cursorignore/.claudeignore
+agentlint init --smart
+
+# 2. Install a local Git pre-commit shield so leaked secrets or backdoored rules never leave your machine
+agentlint shield install
+
+# 3. Check your 0-100 Vibe Readiness score & export a README badge
+agentlint doctor . --badge
+```
 
 ---
 
@@ -15,20 +36,22 @@
 
 AI coding agents (**OpenAI Codex**, **Claude Code**, **Cursor**, **GitHub Copilot**, **Gemini**) treat repository markdown and config files as executable guidance. In real repos, subtle failures slip right past human code review:
 
-1. **Rules File Backdoors & Prompt Injections** — Zero-width spaces, bidirectional overrides (`U+202E`), Unicode Tag smuggling (`U+E0000..U+E007F`), and hidden HTML comments sneaking malicious instructions into PRs.
-2. **Dangerous Permission Escalation** — Shared `.codex/config.toml` setting `sandbox_mode = "danger-full-access"` / `approval_policy = "never"`, or `.claude/settings.json` enabling `bypassPermissions` / `Bash(*)`.
-3. **MCP Supply-Chain & Credential Leaks** — Plaintext API keys inside `.mcp.json` `env` blocks, unpinned `npx -y` / `uvx` packages, or unencrypted `http://` remote MCP endpoints.
-4. **Malformed Agent Skills & Cursor `.mdc` Rules** — `SKILL.md` files violating the `agentskills.io` frontmatter spec or oversized `alwaysApply: true` Cursor rules burning tokens on every turn.
-5. **Instruction Rot & Multi-Agent Drift** — Stale file paths (`src/old_file.py`) and diverged copies of `AGENTS.md`, `CLAUDE.md`, and `.cursorrules`.
+1. **Secret Sprawl & Unshielded `.env` Files** — Vibe-coded repos leaving `.env` or `.pem`/`.key` files exposed to `git push` or AI context indexing (missing `.gitignore` / `.cursorignore` / `.claudeignore`).
+2. **Rules File Backdoors & Prompt Injections** — Zero-width spaces, bidirectional overrides (`U+202E`), Unicode Tag smuggling (`U+E0000..U+E007F`), and hidden HTML comments sneaking malicious instructions into PRs.
+3. **Dangerous Permission Escalation** — Shared `.codex/config.toml` setting `sandbox_mode = "danger-full-access"` / `approval_policy = "never"`, or `.claude/settings.json` enabling `bypassPermissions` / `Bash(*)`.
+4. **MCP Supply-Chain & Credential Leaks** — Plaintext API keys inside `.mcp.json` `env` blocks, unpinned `npx -y` / `uvx` packages, or unencrypted `http://` remote MCP endpoints.
+5. **Context Rot, Stale Scripts & Multi-Agent Drift** — `AGENTS.md` referencing missing files or deleted `package.json` scripts, malformed `SKILL.md` / `.mdc` frontmatter, and diverged `AGENTS.md` / `CLAUDE.md` copies.
 
 ---
 
 ## Features
 
-- **Zero runtime dependencies** — Pure Python 3.11+ standard library. Installs in < 1 second anywhere.
-- **27 built-in rules** across 8 categories: Security (`SEC`), Permissions (`PRM`), Agent Skills (`SKL`), Cursor `.mdc` (`CUR`), Token Budgets (`TOK`), References (`REF`), MCP/Codex Config (`MCP`), and Drift (`DRF`). See [docs/rules.md](docs/rules.md).
-- **Safe auto-fix & cross-agent sync** — `agentlint fix` strips dangerous hidden Unicode characters; `agentlint sync` generates thin `CLAUDE.md` / `GEMINI.md` / `.cursorrules` / Copilot wrappers pointing to a single canonical `AGENTS.md`.
-- **Native MCP stdio server** — Run `agentlint mcp` so OpenAI Codex, Claude Code, or Cursor can audit repos directly as an MCP tool.
+- **Zero runtime dependencies & 100% offline** — Pure Python 3.11+ standard library. No network requests, no subprocesses, no telemetry.
+- **Vibe Readiness Doctor (`agentlint doctor`)** — 0–100 score (`A`–`F`) across 4 weighted pillars with Terminal, JSON, Markdown, and Shields.io badge output.
+- **30 built-in rules across 9 categories** — Security (`SEC`), Permissions (`PRM`), Vibe Hygiene (`VIB`), Agent Skills (`SKL`), Cursor `.mdc` (`CUR`), Token Budgets (`TOK`), References (`REF`), MCP/Codex Config (`MCP`), and Drift (`DRF`). See [docs/rules.md](docs/rules.md).
+- **Auto-fix, Secret Shield & Cross-Agent Sync** — `agentlint fix --shield-env` strips hidden Unicode and shields `.env*` across `.gitignore`/`.cursorignore`/`.claudeignore`; `agentlint sync` links `CLAUDE.md` / `GEMINI.md` / `.cursorrules` / Copilot to canonical `AGENTS.md`.
+- **One-Command Git Shield (`agentlint shield`)** — `install`, `status`, `uninstall` for `.git/hooks/pre-commit` without overwriting custom hooks.
+- **Native MCP stdio server (5 tools)** — Run `agentlint mcp` so OpenAI Codex, Claude Code, or Cursor can run `doctor`, `check`, `init_preview`, `stats`, and `explain_rule` directly from chat.
 - **CI/CD & Security Tab ready** — Outputs `terminal`, `json`, `sarif` (SARIF 2.1.0 for GitHub Code Scanning), `markdown`, and `github` workflow annotations, plus reusable GitHub Action (`action.yml`) and `pre-commit` hooks (`.pre-commit-hooks.yaml`).
 
 ---
@@ -36,18 +59,22 @@ AI coding agents (**OpenAI Codex**, **Claude Code**, **Cursor**, **GitHub Copilo
 ## Quick Start
 
 ```bash
-# Install from source (or PyPI once published)
-pip install -e .
+# Install from GitHub (or editable locally)
+pip install git+https://github.com/srawong1960-cloud/agentlint.git
 
-# Audit your repository
+# Run the Vibe Readiness Doctor
+agentlint doctor .
+
+# Audit your repository (fail CI on error)
 agentlint check .
 
 # Try the included vulnerable demo repository
+agentlint doctor examples/vulnerable_repo
 agentlint check examples/vulnerable_repo --fail-on never
 
-# Strip hidden/bidi/Tag Unicode characters safely
-agentlint fix . --dry-run
-agentlint fix .
+# Strip hidden Unicode and add .env shields across .gitignore/.cursorignore/.claudeignore
+agentlint fix . --shield-env --dry-run
+agentlint fix . --shield-env
 
 # Sync CLAUDE.md, GEMINI.md, and .cursorrules to point to AGENTS.md
 agentlint sync . --targets claude,gemini,cursor
@@ -55,44 +82,16 @@ agentlint sync . --targets claude,gemini,cursor
 # Inspect token budget across all agent files
 agentlint stats .
 
-# List all 27 rules or inspect a single rule
+# List all 30 rules or inspect a single rule
 agentlint rules
-agentlint rules PRM001
-
-# Scaffold a clean AGENTS.md + .agentlint.toml
-agentlint init --with-config
-```
-
-### Example Output (`agentlint check examples/vulnerable_repo`)
-
-```text
-agentlint v0.2.0 — scanned 6 file(s), ~164 instruction tokens
-
-ERROR   PRM003  .claude/settings.json
-        Claude settings sets `permissions.defaultMode = "bypassPermissions"`, which disables interactive permission prompts.
-ERROR   PRM001  .codex/config.toml
-        Codex config sets `sandbox_mode = "danger-full-access"`, disabling host sandbox isolation.
-ERROR   PRM002  .codex/config.toml
-        Codex config sets `approval_policy = "never"`, bypassing all human confirmation gates.
-ERROR   MCP002  .mcp.json
-        MCP server `filesystem` has a plaintext credential in `env.SERVICE_API_KEY`.
-ERROR   SEC001  AGENTS.md:6:33
-        Hidden or bidirectional Unicode character U+200B (ZERO WIDTH SPACE) detected.
-ERROR   SEC003  AGENTS.md:8
-        Hidden HTML comment contains suspicious agent directive.
-ERROR   SKL002  skills/deploy-helper/SKILL.md:1
-        SKILL.md frontmatter is missing required field(s): description.
-WARNING CUR001  .cursor/rules/style.mdc:1
-        Cursor `.mdc` rule is missing YAML frontmatter (`description`, `globs`, or `alwaysApply`).
-
-Summary: 9 error(s), 9 warning(s), 0 info
+agentlint rules VIB001
 ```
 
 ---
 
 ## Use as an MCP Server (Codex / Claude Code / Cursor)
 
-`agentlint` includes a zero-dependency stdio MCP server exposing `agentlint_check`, `agentlint_stats`, and `agentlint_explain_rule`.
+`agentlint` includes a zero-dependency stdio MCP server exposing `agentlint_check`, `agentlint_doctor`, `agentlint_init_preview`, `agentlint_stats`, and `agentlint_explain_rule`.
 
 ### OpenAI Codex (`.codex/config.toml`)
 
@@ -124,7 +123,7 @@ Add to your `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/srawong1960-cloud/agentlint
-    rev: v0.2.0
+    rev: v0.3.0
     hooks:
       - id: agentlint
 ```
@@ -135,11 +134,18 @@ repos:
 
 ```yaml
 - name: Audit AI agent configs
-  uses: srawong1960-cloud/agentlint@v0.2.0
+  uses: srawong1960-cloud/agentlint@v0.3.0
   with:
     path: "."
     format: "github"
     fail-on: "error"
+```
+
+Or enforce a minimum Vibe Readiness score in CI:
+
+```yaml
+- name: Check Vibe Readiness score
+  run: agentlint doctor . --fail-under 90
 ```
 
 Or upload **SARIF 2.1.0** findings directly to the GitHub Security tab:

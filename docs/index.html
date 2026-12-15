@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>agentlint — Vibe Doctor &amp; Security Auditor for AI Coding Agents</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #182032;
+      --border: #263147;
+      --text: #e6edf3;
+      --muted: #9aa7bd;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: radial-gradient(circle at top, #131c2e 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1020px; margin: 0 auto; padding: 0 20px; }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 18px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand { font-weight: 800; font-size: 1.2rem; letter-spacing: -0.02em; color: var(--text); }
+    .brand span { color: var(--green); }
+    nav { display: flex; gap: 20px; font-size: 0.95rem; }
+    .hero { padding: 56px 0 36px; text-align: center; }
+    .pill {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: clamp(2rem, 4.5vw, 3.1rem);
+      line-height: 1.15;
+      margin: 0 0 16px;
+      letter-spacing: -0.03em;
+    }
+    .subtitle {
+      max-width: 720px;
+      margin: 0 auto 28px;
+      color: var(--muted);
+      font-size: 1.1rem;
+    }
+    .install-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-family: var(--mono);
+      font-size: 0.98rem;
+      color: var(--green);
+      margin-bottom: 28px;
+    }
+    .cta-row { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-bottom: 38px; }
+    .btn {
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      color: #06111c;
+      border: none;
+    }
+    .hero-img {
+      width: 100%;
+      max-width: 860px;
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    section { padding: 48px 0; border-top: 1px solid var(--border); }
+    h2 { font-size: 1.65rem; margin: 0 0 12px; letter-spacing: -0.02em; }
+    .section-lead { color: var(--muted); margin: 0 0 28px; }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 1.08rem; }
+    .card p { margin: 0 0 12px; color: var(--muted); font-size: 0.94rem; }
+    pre {
+      margin: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.86rem;
+      color: #cbd5e1;
+    }
+    .rule-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .badge { font-family: var(--mono); font-size: 0.8rem; color: var(--accent); font-weight: 700; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 40px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">agent<span>lint</span> <small style="color:var(--muted);font-weight:500;">v0.3.0</small></div>
+      <nav>
+        <a href="#workflow">Vibe Workflow</a>
+        <a href="#rules">30 Rules</a>
+        <a href="#mcp">MCP Server</a>
+        <a href="https://github.com/srawong1960-cloud/agentlint">GitHub</a>
+      </nav>
+    </header>
+
+    <div class="hero">
+      <div class="pill">Zero Runtime Dependencies · Python 3.11+ · 100% Offline</div>
+      <h1>Guardrails for Vibe Coders &amp; AI Coding Agents</h1>
+      <p class="subtitle">
+        Audit <code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>SKILL.md</code>, Cursor <code>.mdc</code> rules,
+        <code>.codex/config.toml</code>, <code>.claude/settings.json</code>, and <code>mcp.json</code>.
+        Stop Rules File Backdoors, secret leaks, sandbox bypasses, and context rot in one command.
+      </p>
+      <div class="install-box">$ pip install git+https://github.com/srawong1960-cloud/agentlint.git</div>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/srawong1960-cloud/agentlint">View on GitHub</a>
+        <a class="btn" href="https://github.com/srawong1960-cloud/agentlint/blob/main/docs/rules.md">Explore All 30 Rules</a>
+      </div>
+      <img class="hero-img" src="assets/demo-doctor.svg" alt="agentlint doctor terminal scorecard" />
+    </div>
+
+    <section id="workflow">
+      <h2>3-Step Safety Harness for Vibe Coders</h2>
+      <p class="section-lead">Set up stack-accurate context and leak prevention in under 10 seconds.</p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>1. Smart Bootstrap</h3>
+          <p>Detects Next.js, React, Python, Go, or Rust and writes a verified <code>AGENTS.md</code> plus <code>.cursorignore</code> &amp; <code>.claudeignore</code> secret shields.</p>
+          <pre>agentlint init --smart</pre>
+        </div>
+        <div class="card">
+          <h3>2. Local Git Shield</h3>
+          <p>Installs a clean pre-commit hook that blocks leaked API keys, unignored <code>.env</code> files, or hidden Unicode backdoors before <code>git push</code>.</p>
+          <pre>agentlint shield install</pre>
+        </div>
+        <div class="card">
+          <h3>3. Vibe Readiness Doctor</h3>
+          <p>Scores your repo 0–100 across 4 pillars, detects stale <code>package.json</code> scripts, and generates a live README badge.</p>
+          <pre>agentlint doctor . --badge</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="rules">
+      <h2>30 Built-in Rules Across 9 Categories</h2>
+      <p class="section-lead">Offline static checks tuned for real-world coding agent risks with low false positives.</p>
+      <div class="rule-grid">
+        <div class="card"><div class="badge">SEC001–SEC006</div><h3>Security &amp; Backdoors</h3><p>Zero-width/bidi/Tag Unicode, API keys, hidden HTML directives, prompt injections, <code>curl | sh</code>, personal paths.</p></div>
+        <div class="card"><div class="badge">PRM001–PRM004</div><h3>Sandbox &amp; Permissions</h3><p>Catches <code>danger-full-access</code>, <code>approval_policy = "never"</code>, and Claude <code>bypassPermissions</code> / <code>Bash(*)</code>.</p></div>
+        <div class="card"><div class="badge">VIB001–VIB003</div><h3>Vibe Hygiene</h3><p>Flags unignored <code>.env</code>/keys in Git, AI-unshielded secrets, and stale scripts missing from <code>package.json</code>.</p></div>
+        <div class="card"><div class="badge">MCP001–MCP005</div><h3>MCP &amp; Codex Config</h3><p>JSON/TOML syntax, plaintext credentials in <code>env</code>, unpinned <code>npx -y</code>/<code>uvx</code> packages, insecure <code>http://</code>.</p></div>
+        <div class="card"><div class="badge">SKL001–SKL004</div><h3>Agent Skills Spec</h3><p>Enforces <code>agentskills.io</code> YAML frontmatter, kebab-case names, folder matching, and 1,024-char description limits.</p></div>
+        <div class="card"><div class="badge">CUR · TOK · REF · DRF</div><h3>Context &amp; Anti-Rot</h3><p>Cursor <code>.mdc</code> frontmatter, token budgets, broken local file links, and cross-agent drift syncing.</p></div>
+      </div>
+    </section>
+
+    <section id="mcp">
+      <h2>Native MCP Server (5 Built-in Tools)</h2>
+      <p class="section-lead">Connect <code>agentlint mcp</code> to OpenAI Codex, Claude Code, or Cursor so your agent can self-audit before every commit.</p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>OpenAI Codex (<code>.codex/config.toml</code>)</h3>
+          <pre>[mcp_servers.agentlint]
+command = "agentlint"
+args = ["mcp"]</pre>
+        </div>
+        <div class="card">
+          <h3>Claude Code / Cursor (<code>.mcp.json</code>)</h3>
+          <pre>{
+  "mcpServers": {
+    "agentlint": {
+      "command": "agentlint",
+      "args": ["mcp"]
+    }
+  }
+}</pre>
+        </div>
+        <div class="card">
+          <h3>Exposed MCP Tools</h3>
+          <p><code>agentlint_doctor</code>, <code>agentlint_check</code>, <code>agentlint_init_preview</code>, <code>agentlint_stats</code>, and <code>agentlint_explain_rule</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      MIT Licensed · Built for the Open-Source &amp; Vibe-Coding Community ·
+      <a href="https://github.com/srawong1960-cloud/agentlint">srawong1960-cloud/agentlint</a>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # `agentlint` Rules Reference
 
-`agentlint` ships with **27 built-in rules** grouped into 8 categories. Run `agentlint rules <RULE_ID>` in your terminal to inspect any rule's details at any time.
+`agentlint` ships with **30 built-in rules** grouped into 9 categories. Run `agentlint rules <RULE_ID>` in your terminal to inspect any rule's details at any time.
 
 ## Security (`SEC`)
 
@@ -71,6 +71,14 @@ Validates `SKILL.md` files against the open [Agent Skills specification](https:/
 | --- | --- | --- | --- |
 | `DRF001` | `info` | `multi-agent-config-drift` | Flags multiple root instruction files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules`) without cross-referencing a shared source of truth. |
 | `DRF002` | `warning` | `diverged-instruction-files` | Flags unlinked sibling root instruction files whose sizes have significantly diverged. Run `agentlint sync` to fix. |
+
+## Vibe-Coding Hygiene (`VIB`)
+
+| Rule | Severity | Name | Description |
+| --- | --- | --- | --- |
+| `VIB001` | `error` | `unignored-sensitive-file` | Flags `.env`, `.env.*` (excluding safe templates like `.env.example`), `*.pem`, `*.key`, `id_rsa`, `id_ed25519`, `.npmrc`, or `.pypirc` not excluded by `.gitignore`. |
+| `VIB002` | `warning` | `ai-unshielded-secrets` | Flags sensitive `.env` or key files not shielded by `.cursorignore` or `.claudeignore`. Fix via `agentlint fix --shield-env`. |
+| `VIB003` | `warning` | `package-script-drift` | Flags `npm`/`pnpm`/`yarn`/`bun` scripts referenced in root instruction files that do not exist in `package.json`. |
 
 ## Inline & Project Suppressions
 

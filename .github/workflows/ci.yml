@@ -27,6 +27,8 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Self-check repository with agentlint
         run: agentlint check . --format github --fail-on warning
+      - name: Verify Vibe Readiness Doctor score
+        run: agentlint doctor . --fail-under 90 --no-color
       - name: Verify demo fixture triggers expected security findings
         run: agentlint check examples/vulnerable_repo --format sarif --output demo.sarif --fail-on never
 

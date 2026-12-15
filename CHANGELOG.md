@@ -2,6 +2,19 @@
 
 All notable changes to `agentlint` will be documented in this file.
 
+## [0.3.0] - 2026-12-15
+
+### Added
+- **Vibe Readiness Doctor (`agentlint doctor`)**: Computes a 0–100 score and letter grade (`A`–`F`) across 4 weighted pillars (`Security & Secret Shield`, `Context Hygiene & Anti-Rot`, `Agent & Skill Config Integrity`, `Git & CI Safety Net`), with Terminal/JSON/Markdown outputs, `--badge` Shields.io generator, `--fail-under` CI gate, and automatic ASCII fallback for non-UTF-8 consoles.
+- **Vibe-Coding Hygiene Rules (`VIB001–VIB003`)** (bringing total built-in rules to 30):
+  - `VIB001`: Flags `.env`, `.env.*`, `*.pem`, `*.key`, `id_rsa`, `id_ed25519`, `.npmrc`, `.pypirc` not excluded by `.gitignore` (with `!` negation support and safe template exclusions).
+  - `VIB002`: Flags sensitive `.env` / key files unshielded by `.cursorignore` or `.claudeignore`.
+  - `VIB003`: Flags `npm`/`pnpm`/`yarn`/`bun` scripts referenced in root instruction files that do not exist in `package.json`.
+- **Stack-Aware Smart Bootstrapper (`agentlint init --smart`)**: Inspects Node/TypeScript, Python, Go, and Rust manifests to generate a tailored `AGENTS.md` with verified commands and directory maps, plus idempotent `.gitignore`, `.cursorignore`, and `.claudeignore` secret shields.
+- **One-Command Local Git Shield (`agentlint shield install|status|uninstall`)**: Installs a clean POSIX `pre-commit` hook blocking commits with `agentlint` errors while safely protecting pre-existing user hooks.
+- **Expanded Auto-Fix & MCP Server**: Added `agentlint fix --shield-env` and two new MCP tools (`agentlint_doctor`, `agentlint_init_preview`) for a total of 5 tools.
+- **Visual Showcase & GitHub Pages**: Added `docs/assets/demo-doctor.svg`, static dark-mode landing & docs page (`docs/index.html`), and `.github/workflows/pages.yml`.
+
 ## [0.2.0] - 2026-12-15
 
 ### Added
