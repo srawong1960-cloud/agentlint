@@ -12,6 +12,8 @@ from pathlib import Path
 from typing import Any, TextIO
 
 from agentlint import __version__
+from agentlint.bootstrap import detect_stack, render_smart_agents_md
+from agentlint.doctor import format_doctor_report, run_doctor
 from agentlint.engine import scan_path
 from agentlint.reporters import format_json
 from agentlint.rules import RULES
@@ -66,6 +68,40 @@ TOOLS_SPEC: list[dict[str, Any]] = [
                 },
             },
             "required": ["rule_id"],
+        },
+    },
+    {
+        "name": "agentlint_doctor",
+        "description": (
+            "Compute the 0-100 Vibe Readiness score, 4 pillar scores, and prioritized "
+            "remediation steps for a repository."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "path": {
+                    "type": "string",
+                    "description": "Path to repository directory to diagnose (default: '.').",
+                    "default": ".",
+                },
+            },
+        },
+    },
+    {
+        "name": "agentlint_init_preview",
+        "description": (
+            "Detect the repository tech stack and preview a tailored AGENTS.md without "
+            "writing files to disk."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "path": {
+                    "type": "string",
+                    "description": "Path to repository directory to inspect (default: '.').",
+                    "default": ".",
+                },
+            },
         },
     },
 ]
@@ -156,6 +192,31 @@ def _handle_tool_call(
             "default_severity": rule.default_severity.value,
             "summary": rule.summary,
             "help": rule.help_text,
+        }
+        return _tool_text(req_id, json.dumps(payload, indent=2, ensure_ascii=False))
+
+    if tool_name == "agentlint_doctor":
+        target = Path(str(arguments.get("path", ".")))
+        if not target.exists():
+            return _tool_text(req_id, f"Path not found: {target}", is_error=True)
+        report = run_doctor(target)
+        return _tool_text(req_id, format_doctor_report(report, fmt="json"))
+
+    if tool_name == "agentlint_init_preview":
+        target = Path(str(arguments.get("path", ".")))
+        if not target.exists():
+            return _tool_text(req_id, f"Path not found: {target}", is_error=True)
+        profile = detect_stack(target)
+        rendered = render_smart_agents_md(target, profile)
+        payload = {
+            "stack": {
+                "languages": profile.languages,
+                "frameworks": profile.frameworks,
+                "package_manager": profile.package_manager,
+                "commands": profile.commands,
+                "directories": profile.directories,
+            },
+            "agents_md": rendered,
         }
         return _tool_text(req_id, json.dumps(payload, indent=2, ensure_ascii=False))
 

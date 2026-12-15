@@ -7,12 +7,19 @@ import sys
 from pathlib import Path
 
 from agentlint import __version__
+from agentlint.bootstrap import (
+    detect_stack,
+    ensure_ignore_shields,
+    render_smart_agents_md,
+)
 from agentlint.config import load_config
+from agentlint.doctor import format_badge, format_doctor_report, run_doctor
 from agentlint.engine import scan_path
 from agentlint.fixer import SYNC_TARGETS, fix_path, sync_wrappers
 from agentlint.mcp_server import run_stdio_server
 from agentlint.reporters import format_report
 from agentlint.rules import RULES
+from agentlint.shield import install_shield, shield_status, uninstall_shield
 
 _AGENTS_MD_TEMPLATE = """# AGENTS.md
 
@@ -110,6 +117,62 @@ def build_parser() -> argparse.ArgumentParser:
         help="Disable ANSI colors in terminal output",
     )
 
+    # doctor
+    p_doctor = sub.add_parser(
+        "doctor",
+        help="Compute a 0-100 Vibe Readiness score across security, context, configs, and Git/CI.",
+    )
+    p_doctor.add_argument(
+        "path", nargs="?", default=".", help="Directory or file to diagnose (default: .)"
+    )
+    p_doctor.add_argument(
+        "--format",
+        choices=["terminal", "json", "markdown"],
+        default="terminal",
+        help="Output format (default: terminal)",
+    )
+    p_doctor.add_argument(
+        "--badge",
+        action="store_true",
+        help="Print a Shields.io Markdown badge for the current Vibe Score",
+    )
+    p_doctor.add_argument(
+        "--fail-under",
+        type=int,
+        default=0,
+        help="Exit with code 1 if Vibe Score is below this threshold (default: 0)",
+    )
+    p_doctor.add_argument(
+        "--config",
+        type=Path,
+        default=None,
+        help="Path to a custom .agentlint.toml configuration file",
+    )
+    p_doctor.add_argument(
+        "--no-color",
+        action="store_true",
+        help="Disable ANSI colors in terminal output",
+    )
+
+    # shield
+    p_shield = sub.add_parser(
+        "shield",
+        help="Install, inspect, or remove a local Git pre-commit hook running agentlint.",
+    )
+    p_shield.add_argument(
+        "shield_action",
+        choices=["install", "status", "uninstall"],
+        help="Action to perform on .git/hooks/pre-commit",
+    )
+    p_shield.add_argument(
+        "path", nargs="?", default=".", help="Git repository root (default: .)"
+    )
+    p_shield.add_argument(
+        "--force",
+        action="store_true",
+        help="Overwrite an existing unmanaged pre-commit hook",
+    )
+
     # fix
     p_fix = sub.add_parser(
         "fix",
@@ -122,6 +185,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--dry-run",
         action="store_true",
         help="Preview changes without modifying files on disk",
+    )
+    p_fix.add_argument(
+        "--shield-env",
+        action="store_true",
+        help="Also add .env/private-key shield rules to .gitignore, .cursorignore, and .claudeignore",
     )
     p_fix.add_argument(
         "--config",
@@ -181,6 +249,11 @@ def build_parser() -> argparse.ArgumentParser:
         "path", nargs="?", default=".", help="Target directory (default: .)"
     )
     p_init.add_argument(
+        "--smart",
+        action="store_true",
+        help="Auto-detect project stack to generate tailored AGENTS.md and .cursorignore/.claudeignore/.gitignore shields",
+    )
+    p_init.add_argument(
         "--with-config",
         action="store_true",
         help="Also create a .agentlint.toml configuration file",
@@ -235,24 +308,84 @@ def _cmd_check(args: argparse.Namespace) -> int:
     return 1 if result.should_fail(args.fail_on) else 0
 
 
+def _cmd_doctor(args: argparse.Namespace) -> int:
+    target = Path(args.path)
+    if not target.exists():
+        print(f"agentlint: path not found: {target}", file=sys.stderr)
+        return 2
+
+    report = run_doctor(target, config_path=args.config)
+    if args.badge:
+        print(format_badge(report))
+    else:
+        use_color = (not args.no_color) and sys.stdout.isatty()
+        encoding = (getattr(sys.stdout, "encoding", "") or "utf-8").lower()
+        ascii_only = "utf" not in encoding
+        print(
+            format_doctor_report(
+                report,
+                fmt=args.format,
+                use_color=use_color,
+                ascii_only=ascii_only,
+            )
+        )
+
+    return 1 if report.score < args.fail_under else 0
+
+
+def _cmd_shield(args: argparse.Namespace) -> int:
+    target = Path(args.path)
+    if not target.exists():
+        print(f"agentlint: path not found: {target}", file=sys.stderr)
+        return 2
+
+    action = args.shield_action
+    try:
+        if action == "status":
+            st = shield_status(target)
+            print(f"Shield status: {st.state}" + (f" ({st.hook_path})" if st.hook_path else ""))
+            return 0
+        if action == "install":
+            st = install_shield(target, force=args.force)
+            print(f"Installed pre-commit shield at {st.hook_path}")
+            return 0
+        if action == "uninstall":
+            st = uninstall_shield(target)
+            print(f"Shield status: {st.state}")
+            return 0
+    except (FileNotFoundError, FileExistsError, PermissionError) as exc:
+        print(f"agentlint: {exc}", file=sys.stderr)
+        return 2
+    return 2
+
+
 def _cmd_fix(args: argparse.Namespace) -> int:
     target = Path(args.path)
     if not target.exists():
         print(f"agentlint: path not found: {target}", file=sys.stderr)
         return 2
 
-    summary = fix_path(target, dry_run=args.dry_run, config_path=args.config)
+    summary = fix_path(
+        target,
+        dry_run=args.dry_run,
+        shield_env=args.shield_env,
+        config_path=args.config,
+    )
     if not summary.modified_files:
         print(f"Scanned {summary.scanned_files} file(s): no dangerous hidden Unicode characters found.")
-        return 0
+    else:
+        verb = "Would strip" if summary.dry_run else "Stripped"
+        for item in summary.modified_files:
+            print(f"{verb} {item.removed_unicode_chars} hidden Unicode char(s) from {item.file}")
+        print(
+            f"Summary: {verb.lower()} {summary.total_removed_chars} char(s) across "
+            f"{len(summary.modified_files)}/{summary.scanned_files} file(s)."
+        )
 
-    verb = "Would strip" if summary.dry_run else "Stripped"
-    for item in summary.modified_files:
-        print(f"{verb} {item.removed_unicode_chars} hidden Unicode char(s) from {item.file}")
-    print(
-        f"Summary: {verb.lower()} {summary.total_removed_chars} char(s) across "
-        f"{len(summary.modified_files)}/{summary.scanned_files} file(s)."
-    )
+    for rel_file, added in summary.shielded_files:
+        if added > 0:
+            action_word = "Would add" if summary.dry_run else "Added"
+            print(f"{action_word} {added} secret-shield rule(s) to {rel_file}")
     return 0
 
 
@@ -328,8 +461,21 @@ def _cmd_init(args: argparse.Namespace) -> int:
     if agents_md.exists() and not args.force:
         print(f"Skipped {agents_md} (already exists; use --force to overwrite).")
     else:
-        agents_md.write_text(_AGENTS_MD_TEMPLATE, encoding="utf-8")
-        print(f"Created {agents_md}")
+        if args.smart:
+            profile = detect_stack(target_dir)
+            agents_md.write_text(
+                render_smart_agents_md(target_dir, profile), encoding="utf-8"
+            )
+            stack_desc = ", ".join(profile.languages + profile.frameworks) or "generic"
+            print(f"Created smart {agents_md} (detected: {stack_desc})")
+        else:
+            agents_md.write_text(_AGENTS_MD_TEMPLATE, encoding="utf-8")
+            print(f"Created {agents_md}")
+
+    if args.smart:
+        for rel_file, added in ensure_ignore_shields(target_dir):
+            if added > 0:
+                print(f"Shielded {rel_file} (+{added} rule(s))")
 
     if args.with_config:
         cfg_file = target_dir / ".agentlint.toml"
@@ -348,6 +494,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "check":
         return _cmd_check(args)
+    if args.command == "doctor":
+        return _cmd_doctor(args)
+    if args.command == "shield":
+        return _cmd_shield(args)
     if args.command == "fix":
         return _cmd_fix(args)
     if args.command == "sync":

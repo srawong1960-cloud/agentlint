@@ -137,7 +137,13 @@ class TestMcpStdioServer(unittest.TestCase):
             tool_names = [t["name"] for t in responses[2]["result"]["tools"]]
             self.assertEqual(
                 tool_names,
-                ["agentlint_check", "agentlint_stats", "agentlint_explain_rule"],
+                [
+                    "agentlint_check",
+                    "agentlint_stats",
+                    "agentlint_explain_rule",
+                    "agentlint_doctor",
+                    "agentlint_init_preview",
+                ],
             )
             # agentlint_check caught SEC001
             check_payload = json.loads(responses[3]["result"]["content"][0]["text"])
