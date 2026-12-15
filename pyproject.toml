@@ -1,0 +1,67 @@
+[build-system]
+requires = ["hatchling>=1.24.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agentlint"
+version = "0.2.0"
+description = "Fast, zero-dependency linter, security auditor, auto-fixer, and MCP server for AI coding agent configs (AGENTS.md, CLAUDE.md, SKILL.md, Cursor, Codex, MCP)."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [
+  { name = "agentlint contributors" }
+]
+keywords = [
+  "ai",
+  "agents",
+  "codex",
+  "claude",
+  "cursor",
+  "mcp",
+  "skills",
+  "linter",
+  "security",
+  "sarif",
+  "pre-commit",
+  "agents-md",
+  "devtools",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Security",
+  "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "build>=1.2",
+]
+
+[project.scripts]
+agentlint = "agentlint.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/srawong1960-cloud/agentlint"
+Repository = "https://github.com/srawong1960-cloud/agentlint"
+Issues = "https://github.com/srawong1960-cloud/agentlint/issues"
+Documentation = "https://github.com/srawong1960-cloud/agentlint/blob/main/docs/rules.md"
+Changelog = "https://github.com/srawong1960-cloud/agentlint/blob/main/CHANGELOG.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agentlint"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

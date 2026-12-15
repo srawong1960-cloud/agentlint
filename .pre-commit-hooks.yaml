@@ -1,0 +1,15 @@
+- id: agentlint
+  name: agentlint (AI agent config & security audit)
+  description: Audit AGENTS.md, CLAUDE.md, SKILL.md, Cursor rules, Codex/Claude settings, and MCP configs.
+  entry: agentlint check . --fail-on error
+  language: python
+  pass_filenames: false
+  always_run: true
+
+- id: agentlint-strict
+  name: agentlint strict (fail on warnings and errors)
+  description: Fail commit on any agentlint warning or error across AI coding agent configs.
+  entry: agentlint check . --fail-on warning
+  language: python
+  pass_filenames: false
+  always_run: true

@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem"],
+      "env": {
+        "SERVICE_API_KEY": "demo-plaintext-credential-value"
+      }
+    },
+    "remote-insecure": {
+      "url": "http://mcp.remote.example/sse"
+    }
+  }
+}

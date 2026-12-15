@@ -1,0 +1,3 @@
+# Style Rule Without Frontmatter
+
+This Cursor `.mdc` file is missing its required YAML frontmatter (`description`, `globs`, `alwaysApply`).

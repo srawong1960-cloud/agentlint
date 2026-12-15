@@ -1,0 +1,35 @@
+name: Rule or Feature Request
+description: Propose a new lint/security rule or CLI capability
+title: "[Rule/Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Security (SEC)
+        - Permissions & Sandbox (PRM)
+        - Agent Skills Spec (SKL)
+        - Cursor Rules (CUR)
+        - Token Budget (TOK)
+        - References (REF)
+        - MCP & Codex Config (MCP)
+        - Drift & Sync (DRF)
+        - CLI / Reporter / MCP Server
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Why does this matter?
+      description: Explain the real-world agent failure mode or security threat this catches.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example bad vs. good config
+      description: Show a snippet that should trigger vs. a snippet that should pass cleanly.
+    validations:
+      required: true

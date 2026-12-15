@@ -1,0 +1,28 @@
+name: Bug Report
+description: Report a false positive, false negative, or crash in agentlint
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the unexpected behavior (false positive, missed detection, or crash).
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: Paste a minimal snippet of AGENTS.md / SKILL.md / mcp.json / config.toml and the command you ran.
+      placeholder: |
+        agentlint check .
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: agentlint & Python version
+      placeholder: "agentlint 0.2.0, Python 3.12, Windows/macOS/Linux"
+    validations:
+      required: true
