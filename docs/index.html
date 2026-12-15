@@ -150,6 +150,7 @@
         <a href="#workflow">Vibe Workflow</a>
         <a href="#rules">30 Rules</a>
         <a href="#mcp">MCP Server</a>
+        <a href="#faq">FAQ</a>
         <a href="https://github.com/srawong1960-cloud/agentlint">GitHub</a>
       </nav>
     </header>
@@ -229,6 +230,25 @@ args = ["mcp"]</pre>
         <div class="card">
           <h3>Exposed MCP Tools</h3>
           <p><code>agentlint_doctor</code>, <code>agentlint_check</code>, <code>agentlint_init_preview</code>, <code>agentlint_stats</code>, and <code>agentlint_explain_rule</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <h2>FAQ &amp; Common Misconceptions</h2>
+      <p class="section-lead">How <code>agentlint</code> differs from provider AI filters and why it never gets in your way.</p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Not a Cloud AI Content Filter</h3>
+          <p>Provider filters moderate chat outputs in the cloud. <code>agentlint</code> is a local linter (like ESLint/Ruff) that audits your repo's <code>AGENTS.md</code>, <code>.codex/config.toml</code>, <code>.mcp.json</code>, and <code>.env</code> shields before secrets leak or agents misbehave.</p>
+        </div>
+        <div class="card">
+          <h3>Zero Friction for Vibe Coders</h3>
+          <p>Runs in ~0.2s and only blocks critical <code>ERROR</code>s on commit (leaked keys, unignored <code>.env</code>, hidden Unicode, broken configs). Warnings never block you, and you can bypass with <code>--no-verify</code> or run <code>agentlint shield uninstall</code> anytime.</p>
+        </div>
+        <div class="card">
+          <h3>100% Offline &amp; Deterministic</h3>
+          <p>Pure Python stdlib—not a prompt or <code>SKILL.md</code>. Zero network requests, zero telemetry, zero subprocesses. Detected secrets are masked and never leave your machine.</p>
         </div>
       </div>
     </section>

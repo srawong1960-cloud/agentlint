@@ -177,6 +177,33 @@ ignore_paths = ["examples", "vendor"]
 
 Full rule catalog and inline suppression syntax: **[docs/rules.md](docs/rules.md)**.
 
+---
+
+## FAQ & Common Misconceptions
+
+### Isn't this the same as the built-in safety filter from OpenAI / Anthropic / Google?
+**No.** Provider safety filters and `agentlint` solve completely different problems:
+
+| Area | Built-in AI Safety Filters | `agentlint` |
+| --- | --- | --- |
+| **Where it runs** | Cloud server, during chat inference | Local machine & GitHub CI, *before* commit or agent load |
+| **What it inspects** | General harmful/policy-violating prompts | Your repository's `AGENTS.md`, `SKILL.md`, `.codex/config.toml`, `.claude/settings.json`, `.mcp.json`, `.gitignore` |
+| **Stops `.env` / API key leaks on `git push`?** | No | **Yes** (`VIB001`, `VIB002`, `SEC002`, `MCP002`, `shield`) |
+| **Catches hidden Unicode backdoors & unsafe repo sandboxes?** | No | **Yes** (`SEC001`, `SEC003`, `PRM001–003`) |
+| **Detects stale `AGENTS.md` paths & missing `package.json` scripts?** | No | **Yes** (`REF001`, `VIB003`, `TOK001–004`) |
+| **Works across all AI tools at once?** | Single vendor only | **Yes** (Codex, Claude Code, Cursor, Copilot, Gemini) |
+
+### Does `agentlint` slow down Vibe Coding or get in the way?
+**No.** Scans finish in **~0.1–0.3 seconds** because `agentlint` only inspects agent configs and ignore files—not your entire source tree. The local Git shield (`agentlint shield install`) blocks **only critical `ERROR` findings** (leaked keys, unignored `.env`, hidden Unicode backdoors, broken JSON/TOML, dangerous sandbox bypasses), never warnings. You stay in 100% control: bypass once with `git commit --no-verify`, suppress any rule via `.agentlint.toml` or `<!-- agentlint-ignore RULE -->`, or remove the hook anytime with `agentlint shield uninstall`.
+
+### Is `agentlint` a `SKILL.md` prompt or an actual tool?
+`agentlint` is a **deterministic Python static-analysis tool** (like ESLint or Ruff), not a prompt file. You can run it in your terminal, in GitHub Actions / `pre-commit`, or attach it as a native **MCP stdio server** (`agentlint mcp`) so your AI agent calls real Python checks instead of guessing.
+
+### Does `agentlint` upload my code or secrets anywhere?
+**Never.** `agentlint` has **zero runtime dependencies**, makes **zero network calls** (no `urllib.request`, `socket`, or telemetry), executes **zero subprocesses**, and masks any detected secret values so full keys are never printed to logs, JSON, or SARIF reports.
+
+---
+
 ## Contributing & Security
 
 - Contributions welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
