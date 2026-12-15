@@ -13,3 +13,10 @@ venv/
 htmlcov/
 .DS_Store
 Thumbs.db
+
+# agentlint secret shield
+.env
+.env.*
+!.env.example
+*.pem
+*.key

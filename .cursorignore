@@ -1,0 +1,11 @@
+# agentlint secret shield
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa
+id_ed25519
+.git/
+node_modules/
+.venv/
